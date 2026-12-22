@@ -360,6 +360,7 @@
                     <nav class="flex gap-2">
                         <button onclick="switchBackendTab('jobs')" id="btab-jobs" class="py-2.5 px-3 text-xs font-semibold border-b-2 border-blue-600 text-blue-600">17 大職務範本總覽</button>
                         <button onclick="switchBackendTab('roster')" id="btab-roster" class="py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">名單管理與人數統計</button>
+                        <button onclick="switchBackendTab('groups')" id="btab-groups" class="py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">店別群組管理</button>
                         <button onclick="switchBackendTab('backup')" id="btab-backup" class="py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">資料備份與還原</button>
                     </nav>
                     <span class="text-[11px] text-slate-400">後台系統管理中心</span>
@@ -419,7 +420,21 @@
                     </div>
                 </div>
 
-                <!-- 後台 3：備份還原 -->
+                <!-- 後台 3：店別群組管理（拖曳調整） -->
+                <div id="bcontent-groups" class="hidden p-4 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800">店別群組管理（支援拖曳移動）</h3>
+                            <p class="text-[11px] text-slate-500">直接拖曳門市卡片至目標區別即可調整歸屬；手機或平板也可使用卡片上的下拉選單快速移動。</p>
+                        </div>
+                        <button onclick="resetStoreGroups()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                            恢復預設分區
+                        </button>
+                    </div>
+                    <div id="storeGroupsBoard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                </div>
+
+                <!-- 後台 4：備份還原 -->
                 <div id="bcontent-backup" class="hidden p-4 flex flex-col gap-3">
                     <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
                         <h3 class="font-bold text-sm text-slate-800 mb-1">JSON 全系統資料備份與還原</h3>
@@ -683,6 +698,26 @@
             '足松東興店'
         ];
 
+        const STORE_GROUPS_LIST = [
+            '北一區', '北二區', '桃竹區',
+            '中一區', '中二區', '中三區', '中五區', '中六區',
+            '南一區', '高一區', '高二區'
+        ];
+
+        const DEFAULT_STORE_GROUPS = {
+            '北一區': ['不老松新生店', '不老松信義店'],
+            '北二區': ['不老松延平店', '不老松大直店'],
+            '桃竹區': ['不老松竹北店'],
+            '中一區': ['春不茗中港店', '不老松中科店'],
+            '中二區': ['不老松中清店', '不老松豐原店'],
+            '中三區': ['勁桑五權店', '足松東興店'],
+            '中五區': ['春不茗大里店', '足松太平店'],
+            '中六區': ['不老松員林店', '不老松沙鹿店'],
+            '南一區': ['不老松府前店', '不老松安平店'],
+            '高一區': ['不老松愛河店', '不老松左營店', '不老松美術館店'],
+            '高二區': ['不老松鳳山店', '不老松三多林森店']
+        };
+
         const DEFAULT_ROSTER = [
             { empId: 'BL002', name: '林督導', dept: '管理與督導層', title: '營運督導', hireDate: '2018-09-01', promoteDate: '2022-06-01', promoteNote: '跨區督導核定', score: 93.1 },
             { empId: 'BL003', name: '陳總監', dept: '管理與督導層', title: '總監', hireDate: '2019-03-01', promoteDate: '2023-01-01', promoteNote: '由資深店長升任', score: 92.5 },
@@ -708,12 +743,12 @@
             roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
             deptTargets: { ...DEFAULT_DEPT_TARGETS },
             dailyTasks: JSON.parse(JSON.stringify(DEFAULT_DAILY_TASKS)),
-            dailyScores: JSON.parse(JSON.stringify(DEFAULT_DAILY_SCORES))
+            dailyScores: JSON.parse(JSON.stringify(DEFAULT_DAILY_SCORES)),
+            storeGroups: JSON.parse(JSON.stringify(DEFAULT_STORE_GROUPS))
         };
         let activeIssueTaskIdx = null;
-
-        function saveState() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        let draggedStoreName = null;
+        let draggedFromGroup = null;
         }
 
         function loadState() {
@@ -807,7 +842,7 @@
 
         function switchBackendTab(tabId) {
             state.backendTab = tabId;
-            ['jobs', 'roster', 'backup'].forEach(t => {
+            ['jobs', 'roster', 'groups', 'backup'].forEach(t => {
                 document.getElementById(`bcontent-${t}`).classList.toggle('hidden', t !== tabId);
                 const btn = document.getElementById(`btab-${t}`);
                 if (t === tabId) {
@@ -815,6 +850,9 @@
                 } else {
                     btn.className = 'py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800';
                 }
+            });
+            if (tabId === 'groups') renderStoreGroups();
+        }
             });
         }
 
@@ -1299,6 +1337,107 @@
             showToast(state.roster[idx].resigned ? '已設為離職隱藏（不計入排名與人數）。' : '已恢復為在職顯示。');
         }
 
+        // ================= 店別群組管理 (拖曳移動) =================
+        function ensureStoreGroups() {
+            if (!state.storeGroups || typeof state.storeGroups !== 'object') {
+                state.storeGroups = JSON.parse(JSON.stringify(DEFAULT_STORE_GROUPS));
+            }
+            STORE_GROUPS_LIST.forEach(g => {
+                if (!Array.isArray(state.storeGroups[g])) state.storeGroups[g] = [];
+            });
+        }
+
+        function renderStoreGroups() {
+            const board = document.getElementById('storeGroupsBoard');
+            if (!board) return;
+            ensureStoreGroups();
+            board.innerHTML = STORE_GROUPS_LIST.map(group => {
+                const stores = state.storeGroups[group] || [];
+                const optionsHtml = STORE_GROUPS_LIST.map(g =>
+                    `<option value="${g}" ${g === group ? 'selected' : ''}>${g}</option>`
+                ).join('');
+                const storeCards = stores.length === 0
+                    ? `<div class="text-[11px] text-slate-400 text-center py-4 border border-dashed border-slate-200 rounded-lg bg-white/60">拖曳門市至此區</div>`
+                    : stores.map(store => `
+                        <div draggable="true"
+                             ondragstart="handleStoreDragStart(event, '${store}', '${group}')"
+                             ondragend="handleStoreDragEnd(event)"
+                             class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 shadow-sm cursor-grab active:cursor-grabbing hover:border-blue-400 transition-colors flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-800 truncate flex items-center gap-1.5">
+                                <span class="text-slate-300 select-none">⋮⋮</span>${store}
+                            </span>
+                            <select onchange="moveStoreToGroup('${store}', '${group}', this.value)" class="text-[10px] border border-slate-200 rounded px-1 py-0.5 bg-slate-50 text-slate-600 focus:outline-none">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                    `).join('');
+                return `
+                    <div ondragover="handleGroupDragOver(event)"
+                         ondragleave="handleGroupDragLeave(event)"
+                         ondrop="handleGroupDrop(event, '${group}')"
+                         class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-2 min-h-[130px] transition-colors">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+                            <span class="text-xs font-bold text-slate-800">${group}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">${stores.length} 店</span>
+                        </div>
+                        <div class="flex flex-col gap-1.5 flex-1">
+                            ${storeCards}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleStoreDragStart(event, storeName, fromGroup) {
+            draggedStoreName = storeName;
+            draggedFromGroup = fromGroup;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', storeName);
+            event.currentTarget.classList.add('opacity-50');
+        }
+
+        function handleStoreDragEnd(event) {
+            event.currentTarget.classList.remove('opacity-50');
+        }
+
+        function handleGroupDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            event.currentTarget.classList.add('border-blue-500', 'bg-blue-50/70');
+        }
+
+        function handleGroupDragLeave(event) {
+            event.currentTarget.classList.remove('border-blue-500', 'bg-blue-50/70');
+        }
+
+        function handleGroupDrop(event, targetGroup) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('border-blue-500', 'bg-blue-50/70');
+            if (!draggedStoreName || !draggedFromGroup) return;
+            moveStoreToGroup(draggedStoreName, draggedFromGroup, targetGroup);
+            draggedStoreName = null;
+            draggedFromGroup = null;
+        }
+
+        function moveStoreToGroup(storeName, fromGroup, targetGroup) {
+            if (fromGroup === targetGroup) return;
+            ensureStoreGroups();
+            state.storeGroups[fromGroup] = state.storeGroups[fromGroup].filter(s => s !== storeName);
+            if (!state.storeGroups[targetGroup].includes(storeName)) {
+                state.storeGroups[targetGroup].push(storeName);
+            }
+            saveState();
+            renderStoreGroups();
+            showToast(`已將「${storeName}」移動至 ${targetGroup}`);
+        }
+
+        function resetStoreGroups() {
+            state.storeGroups = JSON.parse(JSON.stringify(DEFAULT_STORE_GROUPS));
+            saveState();
+            renderStoreGroups();
+            showToast('已恢復 11 大區別的預設門市分配！');
+        }
+
         // ================= 匯出 / 匯入 / 備份 =================
         function downloadFile(filename, content, mime) {
             const blob = new Blob([content], { type: mime });
@@ -1403,6 +1542,7 @@
             renderQualitative();
             renderBackendJobs();
             renderRoster();
+            renderStoreGroups();
         }
 
         // 初始化
