@@ -30,15 +30,43 @@
     <!-- 提示訊息 Toast -->
     <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 transition-all"></div>
 
+    <!-- 自訂異常回報 Modal (取代 window.prompt) -->
+    <div id="issueModal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-rose-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm tracking-wide">回報任務異常</h3>
+                <button onclick="closeIssueModal()" class="text-rose-100 hover:text-white text-lg leading-none font-bold">&times;</button>
+            </div>
+            <div class="p-5 flex flex-col gap-3">
+                <div class="bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
+                    <div class="text-[10px] font-bold text-rose-600">異常任務項目</div>
+                    <div id="issueModalTaskTitle" class="text-xs font-bold text-slate-800 mt-0.5"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">異常原因與處置說明</label>
+                    <textarea id="issueModalInput" rows="3" placeholder="請具體說明異常狀況（例如：設備故障、備品缺料、客訴轉報時間及已採取的應變措施）..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-rose-500 focus:border-rose-500 focus:outline-none"></textarea>
+                </div>
+                <div class="text-[11px] text-slate-400">
+                    ※ 系統將自動記錄回報時間並標記供主管覆核，不會因如實回報異常而直接扣分。
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 flex items-center justify-end gap-2 border-t border-slate-100">
+                <button onclick="closeIssueModal()" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold">取消</button>
+                <button onclick="submitIssueModal()" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm">確認送出回報</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= 個人登入頁面 ================= -->
     <div id="loginView" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-700/30">
             <div class="bg-slate-900 text-white px-6 py-6 text-center relative">
-                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-xl mx-auto mb-3 shadow-lg">
-                    松
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-xl mx-auto mb-3 shadow-lg overflow-hidden">
+                    <img src="./LOGO.jpg" alt="不老松集團 LOGO" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <span class="hidden">松</span>
                 </div>
                 <h1 class="text-lg font-bold tracking-wide">不老松集團－6024 AI 智能考核系統</h1>
-                <p class="text-xs text-slate-400 mt-1">17 大職務 × 22 間門市 ｜ RBAC 權限管理</p>
+                <p class="text-xs text-slate-400 mt-1">17 大職務 × 22 間門市 ｜ RBAC 分級權限管理</p>
             </div>
             <div class="p-6 flex flex-col gap-4">
                 <div>
@@ -55,21 +83,21 @@
                 <div class="border-t border-slate-100 pt-3">
                     <div class="text-[11px] text-slate-500 mb-2 font-medium text-center">快速體驗：點擊切換測試身分登入（密碼皆為 1234）</div>
                     <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                        <button onclick="quickLogin('BL001')" class="p-1.5 rounded border border-slate-200 hover:bg-blue-50 text-left">
+                        <button onclick="quickLogin('BL001')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
                             <div class="font-bold text-slate-800">BL001 集團管理者</div>
-                            <div class="text-slate-400">全集團 22 店完整權限</div>
+                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">最高權限：可檢視與管理全集團 22 間門市及系統設定。</div>
                         </button>
-                        <button onclick="quickLogin('BL002')" class="p-1.5 rounded border border-slate-200 hover:bg-blue-50 text-left">
+                        <button onclick="quickLogin('BL002')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
                             <div class="font-bold text-slate-800">BL002 營運總監</div>
-                            <div class="text-slate-400">中區轄區 / 核定總分</div>
+                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">區域權限：可檢視所轄區域門店營運數據並核定總分。</div>
                         </button>
-                        <button onclick="quickLogin('BL003')" class="p-1.5 rounded border border-slate-200 hover:bg-blue-50 text-left">
-                            <div class="font-bold text-slate-800">BL003 帳務店長</div>
-                            <div class="text-slate-400">公益總店 / 覆核異常</div>
+                        <button onclick="quickLogin('BL003')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
+                            <div class="font-bold text-slate-800">BL003 店長</div>
+                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">單店權限：僅可檢視當店人員考核、覆核與處理異常。</div>
                         </button>
-                        <button onclick="quickLogin('BL006')" class="p-1.5 rounded border border-slate-200 hover:bg-blue-50 text-left">
-                            <div class="font-bold text-slate-800">BL006 早班櫃檯</div>
-                            <div class="text-slate-400">一般員工 / 僅操作本人</div>
+                        <button onclick="quickLogin('BL006')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
+                            <div class="font-bold text-slate-800">BL006 一般員工</div>
+                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">個人權限：僅可檢視並確認本人之每日任務與考核紀錄。</div>
                         </button>
                     </div>
                 </div>
@@ -81,8 +109,9 @@
     <header id="appHeader" class="hidden bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
         <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-sm shrink-0">
-                    松
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
+                    <img src="./LOGO.jpg" alt="不老松集團 LOGO" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <span class="hidden">松</span>
                 </div>
                 <div class="truncate">
                     <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">不老松集團－6024 AI 智能考核系統</h1>
@@ -173,125 +202,46 @@
                 </div>
 
                 <!-- 1. 每日任務確認（員工工作端） -->
-                <div id="content-tasks" class="tab-content p-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">今日自動生成任務清單</h3>
-                            <p class="text-[11px] text-slate-500">依據職務標準、排班與頻率自動派發。員工僅可確認完成、未完成或回報異常（含說明與附件），不可修改目標與權重。</p>
-                        </div>
-                        <button onclick="regenerateDailyTasks()" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold">
-                            重新依排班生成今日任務
-                        </button>
-                    </div>
-                    <div id="dailyTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-                </div>
-
-                <!-- 2. 量化考核評量表（已移除證據 ID / 備註欄 & 分子分母文字） -->
-                <div id="content-kpi" class="tab-content hidden p-0 overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[780px]">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold uppercase border-b border-slate-200">
-                                <th class="py-2.5 px-3 w-16">代碼</th>
-                                <th class="py-2.5 px-3 w-48">考核項目</th>
-                                <th class="py-2.5 px-3">量化指標名稱</th>
-                                <th class="py-2.5 px-2 w-16 text-center">配分</th>
-                                <th class="py-2.5 px-2 w-28 text-center">實際值</th>
-                                <th class="py-2.5 px-2 w-28 text-center">目標值</th>
-                                <th class="py-2.5 px-2 w-20 text-center">達成率</th>
-                                <th class="py-2.5 px-2 w-16 text-center">得分</th>
-                                <th class="py-2.5 px-3 w-28 text-center">狀態</th>
-                            </tr>
-                        </thead>
-                        <tbody id="kpiTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
-                    </table>
-                </div>
-
-                <!-- 3. AI 驗證與異常偵測 -->
-                <div id="content-ai" class="tab-content hidden p-4 flex flex-col gap-3">
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="font-bold text-sm text-blue-900">AI 輔助驗證與異常標記中心</h3>
-                            <p class="text-[11px] text-blue-700">AI 嚴格依據固定規則引擎結果進行交叉比對，僅負責標記異常與提出覆核建議，不直接修改分數或認定員工造假。</p>
-                        </div>
-                        <button onclick="runAiAudit()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow">
-                            執行 AI 數據合理性檢測
-                        </button>
-                    </div>
-                    <div id="aiAuditResults" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-                </div>
-
-                <!-- 4. 自動排名系統 -->
-                <div id="content-ranking" class="tab-content hidden p-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">自動排名系統（依考核得分即時排序）</h3>
-                            <p class="text-[11px] text-slate-500">僅統計在職人員（已離職隱藏者自動排除）。自動計算總年資、升任主管職年資及部門／全體平均分數，供晉升與獎勵參考。</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <select id="rankingDeptFilter" onchange="renderRanking()" class="border border-slate-200 rounded-lg px-2.5 py-1 text-xs bg-white">
-                                <option value="ALL">全部部門</option>
-                                <option value="管理與督導層">管理與督導層</option>
-                                <option value="主任層">主任層</option>
-                                <option value="櫃檯人員">櫃檯人員</option>
-                                <option value="外場人員">外場人員</option>
-                                <option value="後場人員">後場人員</option>
-                            </select>
-                            <button onclick="exportRankingCsv()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">匯出排名 CSV</button>
-                        </div>
-                    </div>
-                    <!-- 平均分數統計卡片 -->
-                    <div id="rankingAvgCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse min-w-[780px]">
-                            <thead>
-                                <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold border-b border-slate-200">
-                                    <th class="py-2 px-3 w-16 text-center">名次</th>
-                                    <th class="py-2 px-3">工號</th>
-                                    <th class="py-2 px-3">姓名</th>
-                                    <th class="py-2 px-3">部門</th>
-                                    <th class="py-2 px-3">職務</th>
-                                    <th class="py-2 px-3">總年資</th>
-                                    <th class="py-2 px-3">升任主管職年資</th>
-                                    <th class="py-2 px-3">升任註記</th>
-                                    <th class="py-2 px-3 text-right">考核分數</th>
-                                </tr>
-                            </thead>
-                            <tbody id="rankingTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 5. 定性職責 -->
-                <div id="content-qualitative" class="tab-content hidden p-4">
-                    <div class="mb-3">
-                        <h3 class="font-bold text-sm text-slate-800">定性管理職責（8 項，不納入 100 分量化）</h3>
-                        <p class="text-[11px] text-slate-500">以具體事件、可觀察行為、影響、改善約定與追蹤日期記錄，供主管輔導參考。</p>
-                    </div>
-                    <div id="qualitativeList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-                </div>
-
-                <!-- 6. 評分引擎與規則說明 -->
-                <div id="content-rules" class="tab-content hidden p-4 text-xs text-slate-600 flex flex-col gap-3">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50">
-                            <h4 class="font-bold text-slate-800 mb-2">四大統一計算方向</h4>
-                            <ul class="space-y-1 list-disc pl-4">
-                                <li><span class="font-semibold text-slate-700">越高越好</span>：如營收、客單價、完成率（達成率＝實際 ÷ 目標，上限 100%）。</li>
-                                <li><span class="font-semibold text-slate-700">越低越好</span>：如客訴處理逾時、帳實差異（達標或低於標準得滿分）。</li>
-                                <li><span class="font-semibold text-slate-700">區間最佳</span>：如庫存安全存量、人事成本率（落在核定區間內得滿分）。</li>
-                                <li><span class="font-semibold text-slate-700">里程碑型</span>：如新進報到、消防申報（按節點完成給分）。</li>
-                            </ul>
-                        </div>
-                        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50">
-                            <h4 class="font-bold text-slate-800 mb-2">五大考核維度</h4>
-                            <div class="flex flex-wrap gap-1.5 mt-1">
-                                <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">工作產出</span>
-                                <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold">服務品質</span>
-                                <span class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 font-semibold">時效效率</span>
-                                <span class="px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold">成本效益</span>
-                                <span class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-semibold">風險合規</span>
+                <div id="content-tasks" class="tab-content p-4 flex flex-col gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">今日自動生成任務清單</h3>
+                                <p class="text-[11px] text-slate-500">依據職務標準、排班與頻率自動派發。員工僅可確認完成、未完成或回報異常（含說明與附件），不可修改目標與權重。</p>
                             </div>
-                            <p class="mt-2 text-[11px] text-slate-500">所有指標修改皆須保留版本與核准紀錄，並於月底凍結結算。</p>
+                            <button onclick="regenerateDailyTasks()" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold">
+                                重新依排班生成今日任務
+                            </button>
+                        </div>
+                        <div id="dailyTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <!-- 每日分數產出與大數據平均值追蹤 -->
+                    <div class="border-t border-slate-200 pt-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">每日分數產出與大數據平均值追蹤</h3>
+                                <p class="text-[11px] text-slate-500">系統每日結算當天暫定分數，並持續累積歷史數據計算大數據平均值，供後續 AI 評分引擎優化權重與異常基準使用。</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="recordTodayScore()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold shadow-sm">
+                                    記錄今日分數值
+                                </button>
+                            </div>
+                        </div>
+                        <div id="dailyScoreStats" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-2.5"></div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse min-w-[480px]">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold border-b border-slate-200">
+                                        <th class="py-2 px-3">日期</th>
+                                        <th class="py-2 px-3">職務</th>
+                                        <th class="py-2 px-3 text-center">當日產出分數</th>
+                                        <th class="py-2 px-3 text-center">狀態</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dailyScoresBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -317,19 +267,19 @@
                         <p class="text-[11px] text-slate-500">點擊任意職務即可快速切換至前台進行評量。</p>
                     </div>
                     <div id="backendJobsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-                </div>
-
-                <!-- 後台 2：名單管理與部門人數統計 -->
-                <div id="bcontent-roster" class="hidden p-4 flex flex-col gap-4">
-                    <div>
-                        <h3 class="font-bold text-sm text-slate-800 mb-2">各部門編制人數核對統計</h3>
-                        <div id="deptStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                        <div>
-                            <h3 class="font-bold text-sm text-slate-800">員工基本資料、年資與平均分數管理</h3>
-                            <p class="text-[11px] text-slate-500">為確保歷史考核與稽核軌跡完整，人員資料禁止硬刪除，僅可執行「離職隱藏」（自動不計入在職人數、排名與平均分數）。</p>
+                        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50">
+                            <h4 class="font-bold text-slate-800 mb-2">五大考核維度</h4>
+                            <div class="flex flex-wrap gap-1.5 mt-1">
+                                <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">工作產出</span>
+                                <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold">服務品質</span>
+                                <span class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 font-semibold">時效效率</span>
+                                <span class="px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold">成本效益</span>
+                                <span class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-semibold">風險合規</span>
+                            </div>
+                            <p class="mt-2 text-[11px] text-slate-500">所有指標修改皆須保留版本與核准紀錄，並於月底凍結結算。</p>
+                            <p class="mt-1.5 text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5">
+                                <strong>大數據優化規劃：</strong>評分引擎預留每日分數序列與 BigQuery 串接介面，未來可依大數據平均值動態校準跨門市基準線與合理權重。
+                            </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <label class="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
@@ -595,6 +545,12 @@
             { id: 'T-05', freq: '每週', title: '核對本週叫貨需求與廠商貨款單', status: 'pending', note: '', time: '' }
         ];
 
+        const DEFAULT_DAILY_SCORES = [
+            { date: '2026-12-19', jobTitle: '總監', score: 91.2, status: '自動結算' },
+            { date: '2026-12-20', jobTitle: '總監', score: 93.5, status: '自動結算' },
+            { date: '2026-12-21', jobTitle: '總監', score: 89.8, status: '自動結算' }
+        ];
+
         const DEFAULT_DEPT_TARGETS = { '管理與督導層': 4, '主任層': 4, '櫃檯人員': 3, '外場人員': 3, '後場人員': 3 };
 
         const DEFAULT_ROSTER = [
@@ -621,10 +577,10 @@
             qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE)),
             roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
             deptTargets: { ...DEFAULT_DEPT_TARGETS },
-            dailyTasks: JSON.parse(JSON.stringify(DEFAULT_DAILY_TASKS))
+            dailyTasks: JSON.parse(JSON.stringify(DEFAULT_DAILY_TASKS)),
+            dailyScores: JSON.parse(JSON.stringify(DEFAULT_DAILY_SCORES))
         };
-
-        function saveState() {
+        let activeIssueTaskIdx = null;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
 
@@ -843,15 +799,77 @@
         }
 
         function reportTaskIssue(idx) {
-            const note = window.prompt('請輸入異常說明（例如設備故障、缺料或客訴轉報）：', state.dailyTasks[idx].note || '');
-            if (note === null) return;
-            state.dailyTasks[idx].status = 'issue';
-            state.dailyTasks[idx].note = note.trim() || '未填寫說明';
+            activeIssueTaskIdx = idx;
+            document.getElementById('issueModalTaskTitle').textContent = `${state.dailyTasks[idx].id}｜${state.dailyTasks[idx].title}`;
+            document.getElementById('issueModalInput').value = state.dailyTasks[idx].note || '';
+            document.getElementById('issueModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('issueModalInput').focus(), 50);
+        }
+
+        function closeIssueModal() {
+            activeIssueTaskIdx = null;
+            document.getElementById('issueModal').classList.add('hidden');
+        }
+
+        function submitIssueModal() {
+            if (activeIssueTaskIdx === null) return;
+            const note = document.getElementById('issueModalInput').value.trim();
+            state.dailyTasks[activeIssueTaskIdx].status = 'issue';
+            state.dailyTasks[activeIssueTaskIdx].note = note || '未填寫說明';
             const now = new Date();
-            state.dailyTasks[idx].time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            state.dailyTasks[activeIssueTaskIdx].time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            closeIssueModal();
             renderDailyTasks();
             saveState();
             showToast('異常已回報並通知主管覆核！');
+        }
+
+        function renderDailyScores() {
+            if (!Array.isArray(state.dailyScores)) state.dailyScores = JSON.parse(JSON.stringify(DEFAULT_DAILY_SCORES));
+            const scores = state.dailyScores.map(s => Number(s.score || 0));
+            const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+            const latest = scores.length > 0 ? scores[scores.length - 1].toFixed(1) : '0.0';
+
+            document.getElementById('dailyScoreStats').innerHTML = `
+                <div class="border border-blue-200 bg-blue-50/60 rounded-xl p-2.5">
+                    <div class="text-[10px] text-blue-700 font-semibold">累積記錄天數</div>
+                    <div class="text-lg font-bold text-blue-900 mt-0.5">${scores.length} <span class="text-xs font-normal text-blue-600">天</span></div>
+                </div>
+                <div class="border border-emerald-200 bg-emerald-50/60 rounded-xl p-2.5">
+                    <div class="text-[10px] text-emerald-700 font-semibold">大數據平均值</div>
+                    <div class="text-lg font-bold text-emerald-900 mt-0.5">${avg} <span class="text-xs font-normal text-emerald-600">分</span></div>
+                </div>
+                <div class="border border-slate-200 bg-slate-50 rounded-xl p-2.5 col-span-2 sm:col-span-1">
+                    <div class="text-[10px] text-slate-600 font-semibold">最新產出分數</div>
+                    <div class="text-lg font-bold text-slate-800 mt-0.5">${latest} <span class="text-xs font-normal text-slate-500">分</span></div>
+                </div>
+            `;
+
+            document.getElementById('dailyScoresBody').innerHTML = state.dailyScores.slice().reverse().map(s => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 font-mono text-slate-700">${s.date}</td>
+                    <td class="py-2 px-3 text-slate-700 font-medium">${s.jobTitle}</td>
+                    <td class="py-2 px-3 text-center font-bold text-blue-700">${Number(s.score).toFixed(1)}</td>
+                    <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">${s.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function recordTodayScore() {
+            const job = state.templates[state.activeJobIndex];
+            const { total } = calcJobTotal(job);
+            const today = new Date().toISOString().slice(0, 10);
+            if (!Array.isArray(state.dailyScores)) state.dailyScores = [];
+            const existIdx = state.dailyScores.findIndex(s => s.date === today && s.jobTitle === job.title);
+            if (existIdx >= 0) {
+                state.dailyScores[existIdx].score = total;
+                state.dailyScores[existIdx].status = '已更新';
+            } else {
+                state.dailyScores.push({ date: today, jobTitle: job.title, score: total, status: '自動結算' });
+            }
+            renderDailyScores();
+            saveState();
+            showToast(`已記錄 ${today} 分數（${total.toFixed(1)} 分），並更新大數據平均值！`);
         }
 
         function regenerateDailyTasks() {
@@ -1224,6 +1242,7 @@
                 document.getElementById('backendView').classList.add('hidden');
                 renderDashboard();
                 renderDailyTasks();
+                renderDailyScores();
                 renderKpiTable();
                 renderRanking();
                 renderQualitative();
