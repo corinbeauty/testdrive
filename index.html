@@ -21,6 +21,15 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
+        /* 隱藏數字輸入框的上下微調按鈕 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
         @media print {
             body { background: white !important; color: black !important; font-size: 11px !important; }
             .no-print { display: none !important; }
@@ -150,6 +159,7 @@
                 <div class="border-b border-slate-200 bg-slate-50/80 px-3 flex items-center justify-between overflow-x-auto no-print">
                     <nav class="flex gap-1">
                         <button onclick="switchTab('kpi')" id="tab-kpi" class="tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap">量化考核評量表</button>
+                        <button onclick="switchTab('ranking')" id="tab-ranking" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">自動排名系統</button>
                         <button onclick="switchTab('qualitative')" id="tab-qualitative" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">定性管理職責 (8項)</button>
                         <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">AI 統計規則說明</button>
                     </nav>
@@ -158,21 +168,20 @@
                     </div>
                 </div>
 
-                <!-- 量化表格 -->
+                <!-- 量化表格（已移除證據 ID / 備註欄） -->
                 <div id="content-kpi" class="tab-content p-0">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 sticky top-0 z-10">
                                 <tr>
                                     <th class="py-2.5 px-3 font-semibold w-14">代碼</th>
-                                    <th class="py-2.5 px-2 font-semibold min-w-[200px]">考核項目與子項指標</th>
+                                    <th class="py-2.5 px-2 font-semibold min-w-[220px]">考核項目與子項指標</th>
                                     <th class="py-2.5 px-2 font-semibold text-right w-14">配分</th>
-                                    <th class="py-2.5 px-2 font-semibold w-28">實際值 / 分子</th>
-                                    <th class="py-2.5 px-2 font-semibold w-28">目標值 / 分母</th>
+                                    <th class="py-2.5 px-2 font-semibold w-28">實際值</th>
+                                    <th class="py-2.5 px-2 font-semibold w-28">目標值</th>
                                     <th class="py-2.5 px-2 font-semibold text-right w-20">達成率</th>
                                     <th class="py-2.5 px-2 font-semibold text-right w-16">得分</th>
-                                    <th class="py-2.5 px-2 font-semibold w-28">狀態</th>
-                                    <th class="py-2.5 px-3 font-semibold min-w-[160px]">證據 ID / 備註</th>
+                                    <th class="py-2.5 px-3 font-semibold w-28">狀態</th>
                                 </tr>
                             </thead>
                             <tbody id="kpiTableBody" class="divide-y divide-slate-100"></tbody>
@@ -180,46 +189,63 @@
                     </div>
                 </div>
 
-                <!-- 定性職責 -->
-                <div id="content-qualitative" class="tab-content hidden p-4">
-                    <div class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
-                        <strong>定性職責說明：</strong>以下 8 大項<strong>不納入 100 分量化考核</strong>，僅供主管面談、輔導與能力發展參考。
+                <!-- 自動排名系統 -->
+                <div id="content-ranking" class="tab-content hidden p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800">跨部門績效自動排名總覽</h3>
+                            <p class="text-[11px] text-slate-500">依據人員考核分數自動由高至低排序，與後台名單同步連動。</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <select id="rankingDeptFilter" onchange="renderRanking()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white">
+                                <option value="ALL">全部部門</option>
+                            </select>
+                            <button onclick="exportRankingCSV()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">匯出排名 CSV</button>
+                        </div>
                     </div>
-                    <div id="qualitativeList" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2.5 px-3 w-16 text-center">名次</th>
+                                    <th class="py-2.5 px-2 w-24">工號</th>
+                                    <th class="py-2.5 px-2 w-24">姓名</th>
+                                    <th class="py-2.5 px-2">部門</th>
+                                    <th class="py-2.5 px-2">職務</th>
+                                    <th class="py-2.5 px-2 text-right">年資</th>
+                                    <th class="py-2.5 px-2">升任註記</th>
+                                    <th class="py-2.5 px-3 text-right w-24">考核總分</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rankingTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <!-- AI 規則說明 -->
-                <div id="content-rules" class="tab-content hidden p-4 text-xs text-slate-600 space-y-2 leading-relaxed">
-                    <h3 class="font-bold text-sm text-slate-800">AI 月度統計與計分規則</h3>
-                    <ul class="list-disc pl-5 space-y-1.5">
-                        <li><strong>達成率：</strong>實際值 ÷ 核定目標；完成率＝合規且按期完成數 ÷ 本月應辦數。</li>
-                        <li><strong>子項得分：</strong>配分 × min(達成率或完成率, 100%)，最低 0 分。</li>
-                        <li><strong>狀態定義：</strong>核准無應辦事件或不適用為 <code>N/A</code>；未核定目標、缺資料或爭議標「<code>待確認</code>」，不視為 0 分。</li>
-                        <li><strong>核定總分：</strong>適用子項得分合計 ÷ 適用子項配分合計 × 100（四捨五入至小數一位）。</li>
-                        <li><strong>共享結果原則：</strong>雙店長、三主任的門店共享 KPI（如 01a–e 共 10 分）以同一門店報表統計一次，個人專責項目各自獨立計算。</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= 後台：17 職務與權限管理中心 ================= -->
+                <!-- 定性職責 -->
+        <!-- ================= 後台：17 職務與名單管理中心 ================= -->
         <div id="backendView" class="hidden flex-col gap-3 no-print">
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-slate-800">後台管理中心－17 大職務架構與權限設定</h2>
-                    <p class="text-xs text-slate-500">管理員可切換 17 個完整職務、編輯考核配分與目標、匯出/匯入 JSON 備份。</p>
+                    <h2 class="text-base font-bold text-slate-800">後台管理中心</h2>
+                    <p class="text-xs text-slate-500">管理 17 大職務架構配分、人員名單管理、部門人數檢核與 Excel/CSV 匯入。</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">匯出 JSON 備份</button>
+                    <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
+                        <button onclick="switchBackendTab('jobs')" id="btab-jobs" class="px-3 py-1 rounded font-semibold bg-white text-blue-600 shadow-sm">17 職務配分設定</button>
+                        <button onclick="switchBackendTab('roster')" id="btab-roster" class="px-3 py-1 rounded font-medium text-slate-600 hover:text-slate-900">名單管理與人數統計</button>
+                    </div>
+                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">匯出 JSON</button>
                     <label class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">
-                        匯入 JSON 還原
+                        匯入 JSON
                         <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
                     </label>
-                    <button onclick="resetToDefaults()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium">重設預設值</button>
+                    <button onclick="resetToDefaults()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium">重設預設</button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- 後台分頁 1：17 職務配分設定 -->
+            <div id="backendPanel-jobs" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
                     <div class="bg-slate-100 px-3.5 py-2.5 border-b border-slate-200 font-bold text-xs text-slate-700 flex justify-between items-center">
                         <span>全集團 17 大不重複職務清單</span>
@@ -253,6 +279,57 @@
                                 <tbody id="adminKpiEditorBody" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 後台分頁 2：名單管理與部門人數統計 -->
+            <div id="backendPanel-roster" class="hidden flex-col gap-3">
+                <!-- 各部門人數統計卡片 -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">各部門人數統計與核對</h3>
+                            <p class="text-[11px] text-slate-500">自動依據下方名單計算各部門實際人數，可設定預期編制人數以核對是否正確。</p>
+                        </div>
+                        <div class="text-xs font-bold text-slate-700" id="rosterTotalCountLabel">總人數：0 人</div>
+                    </div>
+                    <div id="deptStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+                </div>
+
+                <!-- 名單操作列與表格 -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-800">員工與主管名單</span>
+                            <button onclick="addRosterRow()" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">+ 新增人員</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="downloadRosterTemplate()" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium">下載匯入範本 (CSV)</button>
+                            <label class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
+                                匯入 Excel/CSV 名單
+                                <input type="file" id="importRosterInput" accept=".csv,.txt" class="hidden" onchange="importRosterCSV(event)">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto max-h-[480px]">
+                        <table class="w-full text-xs text-left border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 sticky top-0 z-10 border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2 w-24">工號</th>
+                                    <th class="p-2 w-24">姓名</th>
+                                    <th class="p-2 w-28">部門</th>
+                                    <th class="p-2 w-36">職務</th>
+                                    <th class="p-2 w-32">到職日期</th>
+                                    <th class="p-2 w-24 text-right">自動年資</th>
+                                    <th class="p-2 w-32">升任職務日期</th>
+                                    <th class="p-2 min-w-[140px]">升任註記</th>
+                                    <th class="p-2 w-20 text-right">考核分數</th>
+                                    <th class="p-2 w-10 text-center">刪</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rosterTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -582,49 +659,49 @@
             },
             {
                 id: 'J17', category: '後場人員', title: '小夜與大夜班後場',
-                kpis: [
-                    { id: '01a', parent: '01 包廂公區清潔維護', name: '油汙床包巡查與公區清潔', weight: 10, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '' },
-                    { id: '02a', parent: '02 廁所衛浴清潔維護', name: '每小時衛浴巡查與下班清倒', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '03a', parent: '03 毛巾備品清潔洗滌', name: '夜間洗滌烘乾與成品驗收', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '04a', parent: '04 毛巾備品供應補充', name: '次日備品補足與不織布裁剪', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '05a', parent: '05 公共器材設備維護', name: '洗衣機濾網/循環扇/蒸箱維護', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '06a', parent: '06 烘衣機棉絮清理維護', name: '使用前後棉絮點檢清理率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '07a', parent: '07 養生茶與龜苓膏製作', name: '煮茶補茶與批次衛生標示', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '08a', parent: '08 職能學習及操作精進', name: '訓練完成與演練驗收率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '09a', parent: '09 團隊協助與班別交接', name: '大夜雙班互代與交接完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
-                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
-                ]
-            }
+        const STORAGE_KEY = 'swzd_ai_kpi_17jobs_v3';
+        const DEFAULT_DEPT_TARGETS = {
+            '管理與督導層': 4,
+            '主任層': 4,
+            '櫃檯人員': 3,
+            '外場人員': 3,
+            '後場人員': 3
+        };
+        const DEFAULT_ROSTER = [
+            { empId: 'SW001', name: '陳總監', dept: '管理與督導層', title: '總監', hireDate: '2020-03-15', promoteDate: '2024-01-01', promoteNote: '2024/01 升任總監', score: 91.5 },
+            { empId: 'SW002', name: '林店長', dept: '管理與督導層', title: '管理店長（晚班）', hireDate: '2021-06-01', promoteDate: '2023-07-01', promoteNote: '2023/07 升任管理店長', score: 94.2 },
+            { empId: 'SW003', name: '黃店長', dept: '管理與督導層', title: '帳務店長（早班）', hireDate: '2021-08-10', promoteDate: '2023-09-01', promoteNote: '2023/09 升任帳務店長', score: 96.0 },
+            { empId: 'SW004', name: '張主任', dept: '主任層', title: '行銷主任（早班）', hireDate: '2022-02-20', promoteDate: '2024-06-01', promoteNote: '2024/06 升任行銷主任', score: 92.8 },
+            { empId: 'SW005', name: '李主任', dept: '主任層', title: '倉管主任（晚班）', hireDate: '2022-05-12', promoteDate: '2024-08-01', promoteNote: '2024/08 升任倉管主任', score: 89.5 },
+            { empId: 'SW006', name: '王櫃檯', dept: '櫃檯人員', title: '早班櫃檯', hireDate: '2023-11-01', promoteDate: '', promoteNote: '', score: 95.0 },
+            { empId: 'SW007', name: '吳外場', dept: '外場人員', title: '早班外場', hireDate: '2024-04-15', promoteDate: '', promoteNote: '', score: 93.4 },
+            { empId: 'SW008', name: '劉後場', dept: '後場人員', title: '早班後場', hireDate: '2024-09-01', promoteDate: '', promoteNote: '', score: 90.0 }
         ];
-
-        const DEFAULT_QUALITATIVE = [
-            { id: 'Q1', title: '經營策略與判斷力', desc: '掌握問題及差異，合理判斷優先順序並依授權處置與回報。', record: '' },
-            { id: 'Q2', title: '領導統御與培育傳承', desc: '分派權責並覆核執行，透過實務指導培養同仁與接班能力。', record: '' },
-            { id: 'Q3', title: '團隊關懷與溝通協調', desc: '主動關心同仁與師傅需求，尊重差異並理性協調跨班摩擦。', record: '' },
-            { id: 'Q4', title: '異常應變與客訴處理', desc: '面對突發事件與客訴冷靜處置，不逾越授權，轉化為制度改善。', record: '' },
-            { id: 'Q5', title: '品牌維護與對外關係', desc: '維持服務與品牌形象，推廣會員與自願評論，誠信履約。', record: '' },
-            { id: 'Q6', title: '專業職能與學習文化', desc: '熟悉 SOP、商品與療程知識，參與訓練、讀書會及群組分享。', record: '' },
-            { id: 'Q7', title: '團隊凝聚與責任意識', desc: '主動補位支援、維持團隊士氣，誠實回報差異不隱匿缺失。', record: '' },
-            { id: 'Q8', title: '權限管理與資訊保密', desc: '依核定權限使用系統與資料，保護顧客、師傅與員工隱私。', record: '' }
-        ];
-
-        const STORAGE_KEY = 'swzd_ai_kpi_17jobs_v2';
         let state = {
             currentUserRole: 'staff', // 'staff' | 'supervisor' | 'admin'
             appMode: 'frontend',      // 'frontend' | 'backend'
+            backendTab: 'jobs',       // 'jobs' | 'roster'
             activeJobIndex: 0,
             finalized: false,
             evalMonth: '2026-12',
             evalRegion: '中區直營轄區',
             templates: [],
-            qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE))
+            qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE)),
+            roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
+            deptTargets: { ...DEFAULT_DEPT_TARGETS }
         };
 
         function loadState() {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
-                try { state = { ...state, ...JSON.parse(saved) }; }
-                catch (e) { state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); }
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    if (!state.roster) state.roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+                    if (!state.deptTargets) state.deptTargets = { ...DEFAULT_DEPT_TARGETS };
+                } catch (e) {
+                    state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+                }
             } else {
                 state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
             }
@@ -674,6 +751,7 @@
                 document.getElementById('backendView').classList.add('hidden');
                 renderDashboard();
                 renderKpiTable();
+                renderRanking();
                 renderQualitative();
             } else {
                 document.getElementById('frontendView').classList.add('hidden');
@@ -795,7 +873,7 @@
                         <td class="py-2 px-2 text-right tabular-nums font-bold text-blue-700">
                             ${score !== null ? score.toFixed(1) : (item.status === 'na' ? 'N/A' : '-')}
                         </td>
-                        <td class="py-2 px-2">
+                        <td class="py-2 px-3">
                             <select ${canEditStatus ? '' : 'disabled'} onchange="updateKpiField(${idx}, 'status', this.value)"
                                 class="w-full border rounded px-1.5 py-1 text-[11px] font-semibold ${statusColors[item.status]}">
                                 <option value="scoreable" ${item.status === 'scoreable' ? 'selected' : ''}>可計分</option>
@@ -803,15 +881,68 @@
                                 <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>待確認</option>
                             </select>
                         </td>
-                        <td class="py-2 px-3">
-                            <input type="text" value="${item.evidence}" ${canEditActual ? '' : 'disabled'}
-                                onchange="updateKpiField(${idx}, 'evidence', this.value)"
-                                placeholder="例如 POS-001"
-                                class="w-full border border-slate-200 rounded px-2 py-1 text-[11px]">
-                        </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function calcTenure(hireDateStr) {
+            if (!hireDateStr) return '-';
+            const start = new Date(hireDateStr);
+            if (isNaN(start.getTime())) return '-';
+            const ref = new Date();
+            let months = (ref.getFullYear() - start.getFullYear()) * 12 + (ref.getMonth() - start.getMonth());
+            if (ref.getDate() < start.getDate()) months--;
+            if (months < 0) return '0月';
+            const y = Math.floor(months / 12);
+            const m = months % 12;
+            return y > 0 ? `${y}年${m}月` : `${m}月`;
+        }
+
+        function renderRanking() {
+            const deptSel = document.getElementById('rankingDeptFilter');
+            if (!deptSel) return;
+            const currentVal = deptSel.value || 'ALL';
+            const depts = [...new Set(state.roster.map(r => r.dept).filter(Boolean))];
+            deptSel.innerHTML = `<option value="ALL">全部部門</option>` + depts.map(d => `<option value="${d}" ${d === currentVal ? 'selected' : ''}>${d}</option>`).join('');
+
+            const filtered = state.roster
+                .filter(r => currentVal === 'ALL' || r.dept === currentVal)
+                .map(r => ({ ...r, scoreNum: Number(r.score || 0) }))
+                .sort((a, b) => b.scoreNum - a.scoreNum);
+
+            document.getElementById('rankingTableBody').innerHTML = filtered.map((r, i) => {
+                const rankBadge = i === 0 ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                    : i === 1 ? 'bg-slate-200 text-slate-800 border border-slate-300'
+                    : i === 2 ? 'bg-orange-100 text-orange-800 border border-orange-300'
+                    : 'bg-slate-50 text-slate-600';
+                return `
+                    <tr class="hover:bg-blue-50/30">
+                        <td class="py-2 px-3 text-center"><span class="inline-block w-7 py-0.5 rounded-full font-bold tabular-nums ${rankBadge}">${i + 1}</span></td>
+                        <td class="py-2 px-2 font-mono text-slate-600">${r.empId}</td>
+                        <td class="py-2 px-2 font-bold text-slate-800">${r.name}</td>
+                        <td class="py-2 px-2 text-slate-600">${r.dept}</td>
+                        <td class="py-2 px-2 text-slate-700">${r.title}</td>
+                        <td class="py-2 px-2 text-right tabular-nums text-slate-600">${calcTenure(r.hireDate)}</td>
+                        <td class="py-2 px-2 text-slate-500 text-[11px]">${r.promoteNote || (r.promoteDate ? `${r.promoteDate} 升任` : '-')}</td>
+                        <td class="py-2 px-3 text-right font-bold tabular-nums text-blue-700 text-sm">${r.scoreNum.toFixed(1)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportRankingCSV() {
+            const sorted = [...state.roster].sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+            const header = ['名次', '工號', '姓名', '部門', '職務', '到職日', '年資', '升任日期', '升任註記', '考核總分'];
+            const rows = sorted.map((r, i) => [
+                i + 1, r.empId, r.name, r.dept, r.title, r.hireDate, calcTenure(r.hireDate), r.promoteDate, r.promoteNote, Number(r.score || 0).toFixed(1)
+            ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `手舞足道_績效自動排名_${state.evalMonth}.csv`;
+            a.click();
+            showToast('排名報表已匯出！');
         }
 
         function renderQualitative() {
@@ -831,6 +962,21 @@
         }
 
         function renderBackendView() {
+            const isJobs = state.backendTab === 'jobs';
+            document.getElementById('backendPanel-jobs').classList.toggle('hidden', !isJobs);
+            document.getElementById('backendPanel-roster').classList.toggle('hidden', isJobs);
+            document.getElementById('btab-jobs').className = isJobs
+                ? 'px-3 py-1 rounded font-semibold bg-white text-blue-600 shadow-sm'
+                : 'px-3 py-1 rounded font-medium text-slate-600 hover:text-slate-900';
+            document.getElementById('btab-roster').className = !isJobs
+                ? 'px-3 py-1 rounded font-semibold bg-white text-blue-600 shadow-sm'
+                : 'px-3 py-1 rounded font-medium text-slate-600 hover:text-slate-900';
+
+            if (!isJobs) {
+                renderRosterView();
+                return;
+            }
+
             document.getElementById('jobTemplatesList').innerHTML = state.templates.map((t, idx) => {
                 const totalW = t.kpis.reduce((sum, k) => sum + Number(k.weight || 0), 0);
                 const isActive = idx === state.activeJobIndex;
@@ -864,6 +1010,121 @@
                     <td class="p-1.5 text-center"><button onclick="deleteKpiSubItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">✕</button></td>
                 </tr>
             `).join('');
+        }
+
+        function switchBackendTab(tab) {
+            state.backendTab = tab;
+            renderBackendView();
+            saveState();
+        }
+
+        function renderRosterView() {
+            const counts = {};
+            state.roster.forEach(r => {
+                const d = r.dept || '未分類';
+                counts[d] = (counts[d] || 0) + 1;
+            });
+            const allDepts = [...new Set([...Object.keys(state.deptTargets), ...Object.keys(counts)])];
+            document.getElementById('rosterTotalCountLabel').textContent = `全體名單總人數：${state.roster.length} 人`;
+            document.getElementById('deptStatsGrid').innerHTML = allDepts.map(d => {
+                const actual = counts[d] || 0;
+                const target = state.deptTargets[d] !== undefined ? Number(state.deptTargets[d]) : 0;
+                const isMatch = target > 0 && actual === target;
+                return `
+                    <div class="rounded-lg border p-2.5 ${isMatch ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'}">
+                        <div class="text-[11px] font-bold text-slate-700 truncate">${d}</div>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <span class="text-lg font-bold tabular-nums ${isMatch ? 'text-emerald-700' : 'text-amber-700'}">${actual} 人</span>
+                            <div class="flex items-center gap-1 text-[10px] text-slate-500">
+                                <span>編制</span>
+                                <input type="number" value="${target}" onchange="state.deptTargets['${d}']=Number(this.value); renderRosterView(); saveState();"
+                                    class="w-10 border border-slate-300 rounded px-1 py-0.5 text-center bg-white tabular-nums">
+                            </div>
+                        </div>
+                        <div class="text-[10px] font-semibold mt-1 ${isMatch ? 'text-emerald-600' : 'text-amber-600'}">
+                            ${target === 0 ? '未設編制' : (isMatch ? '人數相符' : `差異 ${actual - target > 0 ? '+' : ''}${actual - target} 人`)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('rosterTableBody').innerHTML = state.roster.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-1.5"><input value="${r.empId}" onchange="updateRoster(${idx},'empId',this.value)" class="w-full border rounded px-1.5 py-1 font-mono"></td>
+                    <td class="p-1.5"><input value="${r.name}" onchange="updateRoster(${idx},'name',this.value)" class="w-full border rounded px-1.5 py-1 font-medium"></td>
+                    <td class="p-1.5"><input value="${r.dept}" onchange="updateRoster(${idx},'dept',this.value)" class="w-full border rounded px-1.5 py-1"></td>
+                    <td class="p-1.5"><input value="${r.title}" onchange="updateRoster(${idx},'title',this.value)" class="w-full border rounded px-1.5 py-1"></td>
+                    <td class="p-1.5"><input type="date" value="${r.hireDate}" onchange="updateRoster(${idx},'hireDate',this.value)" class="w-full border rounded px-1.5 py-1 tabular-nums"></td>
+                    <td class="p-1.5 text-right font-bold text-slate-700 tabular-nums">${calcTenure(r.hireDate)}</td>
+                    <td class="p-1.5"><input type="date" value="${r.promoteDate}" onchange="updateRoster(${idx},'promoteDate',this.value)" class="w-full border rounded px-1.5 py-1 tabular-nums"></td>
+                    <td class="p-1.5"><input value="${r.promoteNote}" onchange="updateRoster(${idx},'promoteNote',this.value)" placeholder="例：2024/06 升任主任" class="w-full border rounded px-1.5 py-1"></td>
+                    <td class="p-1.5"><input type="number" step="0.1" value="${r.score}" onchange="updateRoster(${idx},'score',Number(this.value))" class="w-full border rounded px-1.5 py-1 text-right font-bold text-blue-700 tabular-nums"></td>
+                    <td class="p-1.5 text-center"><button onclick="deleteRosterRow(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">✕</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateRoster(idx, field, val) {
+            state.roster[idx][field] = val;
+            renderRosterView();
+            saveState();
+        }
+
+        function addRosterRow() {
+            state.roster.push({ empId: `SW${String(state.roster.length + 1).padStart(3, '0')}`, name: '新進同仁', dept: '外場人員', title: '早班外場', hireDate: '2026-12-01', promoteDate: '', promoteNote: '', score: 0 });
+            renderRosterView();
+            saveState();
+        }
+
+        function deleteRosterRow(idx) {
+            state.roster.splice(idx, 1);
+            renderRosterView();
+            saveState();
+        }
+
+        function downloadRosterTemplate() {
+            const header = ['工號', '姓名', '部門', '職務', '到職日期(YYYY-MM-DD)', '升任日期(YYYY-MM-DD)', '升任註記', '考核分數'];
+            const sample = ['SW100', '範例同仁', '櫃檯人員', '早班櫃檯', '2023-05-01', '2025-01-01', '2025/01 升任櫃檯', '92.5'];
+            const blob = new Blob(['\uFEFF' + header.join(',') + '\n' + sample.join(',')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '手舞足道_名單匯入範本.csv';
+            a.click();
+            showToast('匯入範本已下載（可用 Excel 編輯後另存 CSV 匯入）！');
+        }
+
+        function importRosterCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result.replace(/^\uFEFF/, '');
+                const lines = text.split(/\r?\n/).filter(l => l.trim());
+                if (lines.length < 2) { showToast('檔案無資料列。'); return; }
+                const imported = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                    if (!cols[0] && !cols[1]) continue;
+                    imported.push({
+                        empId: cols[0] || '',
+                        name: cols[1] || '',
+                        dept: cols[2] || '未分類',
+                        title: cols[3] || '',
+                        hireDate: cols[4] || '',
+                        promoteDate: cols[5] || '',
+                        promoteNote: cols[6] || '',
+                        score: Number(cols[7] || 0)
+                    });
+                }
+                if (imported.length > 0) {
+                    state.roster = imported;
+                    renderRosterView();
+                    renderRanking();
+                    saveState();
+                    showToast(`成功匯入 ${imported.length} 筆人員名單！`);
+                }
+            };
+            reader.readAsText(file, 'utf-8');
         }
 
         function switchUserRole(role) {
@@ -974,10 +1235,12 @@
             localStorage.removeItem(STORAGE_KEY);
             state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
             state.qualitative = JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE));
+            state.roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+            state.deptTargets = { ...DEFAULT_DEPT_TARGETS };
             state.activeJobIndex = 0;
             state.finalized = false;
             renderAll();
-            showToast('已重設為 17 職務預設值！');
+            showToast('已重設為 17 職務與預設名單！');
         }
 
         document.getElementById('evalMonth').addEventListener('change', (e) => { state.evalMonth = e.target.value; saveState(); renderDashboard(); });
