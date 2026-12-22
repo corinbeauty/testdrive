@@ -88,14 +88,18 @@
                             <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">最高權限：可檢視與管理全集團 22 間門市及系統設定。</div>
                         </button>
                         <button onclick="quickLogin('BL002')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
-                            <div class="font-bold text-slate-800">BL002 營運總監</div>
-                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">區域權限：可檢視所轄區域門店營運數據並核定總分。</div>
+                            <div class="font-bold text-slate-800">BL002 營運督導</div>
+                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">分區督導：可檢視北、中、南各自分區門市營運數據。</div>
                         </button>
                         <button onclick="quickLogin('BL003')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
-                            <div class="font-bold text-slate-800">BL003 店長</div>
+                            <div class="font-bold text-slate-800">BL003 營運總監</div>
+                            <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">區域權限：可檢視所轄區域門店營運數據並核定總分。</div>
+                        </button>
+                        <button onclick="quickLogin('BL005')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
+                            <div class="font-bold text-slate-800">BL005 店長</div>
                             <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">單店權限：僅可檢視當店人員考核、覆核與處理異常。</div>
                         </button>
-                        <button onclick="quickLogin('BL006')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors">
+                        <button onclick="quickLogin('BL006')" class="p-2 rounded-lg border border-slate-200 hover:bg-blue-50 hover:border-blue-300 text-left transition-colors col-span-2">
                             <div class="font-bold text-slate-800">BL006 一般員工</div>
                             <div class="text-slate-500 text-[10px] mt-0.5 leading-snug">個人權限：僅可檢視並確認本人之每日任務與考核紀錄。</div>
                         </button>
@@ -628,16 +632,17 @@
 
         const DEFAULT_USERS = [
             { empId: 'BL001', pwd: '1234', name: '集團管理者', role: 'admin', roleLabel: '集團管理者', store: '全集團 22 店', jobIndex: 0 },
-            { empId: 'BL002', pwd: '1234', name: '陳總監', role: 'supervisor', roleLabel: '營運總監', store: '中區直營轄區', jobIndex: 0 },
-            { empId: 'BL003', pwd: '1234', name: '黃店長', role: 'supervisor', roleLabel: '帳務店長', store: '公益總店', jobIndex: 2 },
+            { empId: 'BL002', pwd: '1234', name: '林督導', role: 'supervisor', roleLabel: '營運督導', store: '北區', jobIndex: 0 },
+            { empId: 'BL003', pwd: '1234', name: '陳總監', role: 'supervisor', roleLabel: '營運總監', store: '中區', jobIndex: 0 },
+            { empId: 'BL005', pwd: '1234', name: '黃店長', role: 'supervisor', roleLabel: '帳務店長', store: '公益總店', jobIndex: 2 },
             { empId: 'BL006', pwd: '1234', name: '王櫃檯', role: 'staff', roleLabel: '一般員工', store: '公益總店', jobIndex: 8 }
         ];
 
         const DEFAULT_DAILY_TASKS = [
-            { id: 'T-01', freq: '每日', title: '08:00 開班交接與前班異常確認', status: 'done', note: '', time: '08:02' },
+            { id: 'T-01', freq: '每日', title: '開班交接與前班異常確認', status: 'done', note: '', time: '08:02' },
             { id: 'T-02', freq: '每班', title: '盤點櫃台零用金、票券及雞湯存量', status: 'pending', note: '', time: '' },
-            { id: 'T-03', freq: '每小時', title: '一、二樓衛浴巡查與備品補充', status: 'pending', note: '', time: '' },
-            { id: 'T-04', freq: '每日', title: '11:00 養生影片播放並上傳群組', status: 'issue', note: '休息室電視網路斷線，已報修工務主任', time: '11:15' },
+            { id: 'T-03', freq: '每小時', title: '全域巡查與備品補充', status: 'pending', note: '', time: '' },
+            { id: 'T-04', freq: '每日', title: '養生影片播放並上傳群組', status: 'issue', note: '休息室電視網路斷線，已報修工務主任', time: '11:15' },
             { id: 'T-05', freq: '每週', title: '核對本週叫貨需求與廠商貨款單', status: 'pending', note: '', time: '' }
         ];
 
@@ -651,7 +656,9 @@
 
         const STORE_LIST = [
             '全集團 22 店',
-            '中區直營轄區',
+            '北區',
+            '中區',
+            '南區',
             '春不茗中港店',
             '春不茗大里店',
             '不老松中科店',
@@ -677,10 +684,10 @@
         ];
 
         const DEFAULT_ROSTER = [
-            { empId: 'BL002', name: '陳總監', dept: '管理與督導層', title: '總監', hireDate: '2019-03-01', promoteDate: '2023-01-01', promoteNote: '由資深店長升任', score: 92.5 },
-            { empId: 'BL003', name: '黃店長', dept: '管理與督導層', title: '帳務店長（早班）', hireDate: '2020-06-15', promoteDate: '2024-02-01', promoteNote: '考核優異升任', score: 95.2 },
+            { empId: 'BL002', name: '林督導', dept: '管理與督導層', title: '營運督導', hireDate: '2018-09-01', promoteDate: '2022-06-01', promoteNote: '跨區督導核定', score: 93.1 },
+            { empId: 'BL003', name: '陳總監', dept: '管理與督導層', title: '總監', hireDate: '2019-03-01', promoteDate: '2023-01-01', promoteNote: '由資深店長升任', score: 92.5 },
+            { empId: 'BL005', name: '黃店長', dept: '管理與督導層', title: '帳務店長（早班）', hireDate: '2020-06-15', promoteDate: '2024-02-01', promoteNote: '考核優異升任', score: 95.2 },
             { empId: 'BL004', name: '林店長', dept: '管理與督導層', title: '管理店長（晚班）', hireDate: '2021-01-10', promoteDate: '2024-07-01', promoteNote: '接班梯隊核定', score: 89.8 },
-            { empId: 'BL005', name: '張主任', dept: '主任層', title: '行銷主任（早班）', hireDate: '2022-04-01', promoteDate: '2025-03-01', promoteNote: '早班儲備升任', score: 88.4 },
             { empId: 'BL006', name: '王櫃檯', dept: '櫃檯人員', title: '早班櫃檯', hireDate: '2023-08-12', promoteDate: '', promoteNote: '', score: 91.0 },
             { empId: 'BL007', name: '李外場', dept: '外場人員', title: '中班外場', hireDate: '2024-02-20', promoteDate: '', promoteNote: '', score: 87.5 },
             { empId: 'BL008', name: '趙後場', dept: '後場人員', title: '早班後場', hireDate: '2024-11-05', promoteDate: '', promoteNote: '', score: 93.0 }
@@ -695,7 +702,7 @@
             activeJobIndex: 0,
             finalized: false,
             evalMonth: '2026-12',
-            evalRegion: '中區直營轄區',
+            evalRegion: '全集團 22 店',
             templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
             qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE)),
             roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
@@ -762,6 +769,122 @@
             ).join('');
         }
 
+        function quickLogin(empId) {
+            document.getElementById('loginEmpId').value = empId;
+            document.getElementById('loginPassword').value = '1234';
+            handleLogin();
+        }
+
+        function handleLogout() {
+            state.currentUser = null;
+            document.getElementById('appHeader').classList.add('hidden');
+            document.getElementById('appMain').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            showToast('已安全登出系統。');
+        }
+
+        function toggleAppMode() {
+            if (state.currentUserRole === 'staff') {
+                showToast('一般員工權限僅可檢視前台個人考核與每日任務！');
+                return;
+            }
+            state.appMode = state.appMode === 'frontend' ? 'backend' : 'frontend';
+            document.getElementById('modeBtnText').textContent = state.appMode === 'frontend' ? '後台管理' : '返回前台';
+            renderAll();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+                el.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+            });
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+        }
+
+        function switchBackendTab(tabId) {
+            state.backendTab = tabId;
+            ['jobs', 'roster', 'backup'].forEach(t => {
+                document.getElementById(`bcontent-${t}`).classList.toggle('hidden', t !== tabId);
+                const btn = document.getElementById(`btab-${t}`);
+                if (t === tabId) {
+                    btn.className = 'py-2.5 px-3 text-xs font-semibold border-b-2 border-blue-600 text-blue-600';
+                } else {
+                    btn.className = 'py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+                }
+            });
+        }
+
+        function changeJobTemplate(idx) {
+            state.activeJobIndex = Number(idx);
+            state.finalized = false;
+            if (state.appMode === 'backend') {
+                state.appMode = 'frontend';
+                document.getElementById('modeBtnText').textContent = '後台管理';
+            }
+            renderAll();
+            saveState();
+            showToast(`已切換至職務：${state.templates[state.activeJobIndex].title}`);
+        }
+
+        // ================= 計分與年資計算 =================
+        function calcSubItem(k) {
+            if (k.status === 'na') return { rate: null, score: null };
+            if (k.status === 'pending' || k.actual === '' || k.target === '' || Number(k.target) <= 0) {
+                return { rate: null, score: null };
+            }
+            const rate = Math.max(0, (Number(k.actual) / Number(k.target)) * 100);
+            const score = k.weight * Math.min(rate / 100, 1);
+            return { rate, score };
+        }
+
+        function calcJobTotal(job) {
+            let applicableWeight = 0;
+            let earnedScore = 0;
+            let scoreableCount = 0;
+            let hasPending = false;
+            job.kpis.forEach(k => {
+                if (k.status === 'na') return;
+                if (k.status === 'pending' || k.actual === '' || k.target === '') {
+                    hasPending = true;
+                    return;
+                }
+                const { score } = calcSubItem(k);
+                if (score !== null) {
+                    applicableWeight += k.weight;
+                    earnedScore += score;
+                    scoreableCount++;
+                }
+            });
+            const total = applicableWeight > 0 ? Math.round((earnedScore / applicableWeight) * 1000) / 10 : 0;
+            return { total, applicableWeight, scoreableCount, hasPending };
+        }
+
+        function calcYearsOfService(hireDateStr) {
+            if (!hireDateStr) return '-';
+            const hire = new Date(hireDateStr);
+            if (isNaN(hire)) return '-';
+            const now = new Date();
+            let months = (now.getFullYear() - hire.getFullYear()) * 12 + (now.getMonth() - hire.getMonth());
+            if (now.getDate() < hire.getDate()) months--;
+            if (months < 0) return '0 個月';
+            const y = Math.floor(months / 12);
+            const m = months % 12;
+            return y > 0 ? `${y} 年 ${m} 個月` : `${m} 個月`;
+        }
+
+        // ================= 渲染函式 =================
+        function renderHeaderControls() {
+            const sel = document.getElementById('globalRoleTemplateSelect');
+            sel.innerHTML = state.templates.map((t, i) =>
+                `<option value="${i}" ${i === state.activeJobIndex ? 'selected' : ''}>${t.id} ${t.title}</option>`
+            ).join('');
+            renderStoreSelect();
+        }
+
         function renderDashboard() {
             const job = state.templates[state.activeJobIndex];
             const { total, applicableWeight, scoreableCount, hasPending } = calcJobTotal(job);
@@ -776,51 +899,62 @@
             } else if (hasPending) {
                 badge.textContent = '暫算 (待補件)';
                 badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
-        function renderHeaderControls() {
-            const sel = document.getElementById('globalRoleTemplateSelect');
-            sel.innerHTML = state.templates.map((t, i) =>
-                `<option value="${i}" ${i === state.activeJobIndex ? 'selected' : ''}>${t.id} ${t.title}</option>`
-            ).join('');
-            renderStoreSelect();
-        }
+                document.getElementById('btnFinalize').textContent = '核定鎖定';
+            } else {
+                badge.textContent = '可核定';
+                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold';
+                document.getElementById('btnFinalize').textContent = '核定鎖定';
+            }
         }
 
         function renderDailyTasks() {
-            const el = document.getElementById('dailyTasksList');
-            const freqColor = { '每日': 'bg-blue-100 text-blue-700', '每班': 'bg-indigo-100 text-indigo-700', '每小時': 'bg-amber-100 text-amber-700', '每週': 'bg-emerald-100 text-emerald-700' };
-            el.innerHTML = state.dailyTasks.map((t, idx) => `
-                <div class="border rounded-xl p-3 bg-white flex flex-col justify-between gap-2 ${t.status === 'done' ? 'border-emerald-200 bg-emerald-50/20' : t.status === 'issue' ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200'}">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded ${freqColor[t.freq] || 'bg-slate-100 text-slate-600'}">${t.freq}</span>
-                            <span class="text-[10px] text-slate-400 font-mono">${t.id}${t.time ? ' ｜ 確認時間 ' + t.time : ''}</span>
+            const container = document.getElementById('dailyTasksList');
+            if (!container) return;
+            container.innerHTML = state.dailyTasks.map((t, idx) => {
+                const statusBadge = t.status === 'done'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">已完成</span>'
+                    : t.status === 'issue'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">異常回報</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">待確認</span>';
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3 bg-white flex flex-col justify-between gap-2.5 shadow-sm">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">${t.freq}</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="text-xs font-bold text-slate-800 leading-snug">${t.title}</div>
+                            ${t.note ? `<div class="mt-1.5 text-[11px] text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-2 py-1">備註：${t.note}</div>` : ''}
+                            ${t.time ? `<div class="mt-1 text-[10px] text-slate-400">紀錄時間：${t.time}</div>` : ''}
                         </div>
-                        <div class="text-xs font-bold text-slate-800">${t.title}</div>
-                        ${t.note ? `<div class="text-[11px] text-rose-700 bg-rose-50 border border-rose-100 rounded p-1.5 mt-1.5">異常回報：${t.note}</div>` : ''}
+                        <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+                            <button onclick="setTaskStatus(${idx}, 'done')" class="flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">完成確認</button>
+                            <button onclick="setTaskStatus(${idx}, 'pending')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-600">未完成</button>
+                            <button onclick="openIssueModal(${idx})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-500 text-white">回報異常</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                        <button onclick="updateTaskStatus(${idx}, 'done')" class="px-2.5 py-1 rounded text-[11px] font-semibold ${t.status === 'done' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-emerald-100'}">確認完成</button>
-                        <button onclick="updateTaskStatus(${idx}, 'pending')" class="px-2.5 py-1 rounded text-[11px] font-semibold ${t.status === 'pending' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-amber-100'}">未完成</button>
-                        <button onclick="reportTaskIssue(${idx})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${t.status === 'issue' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-rose-700 hover:bg-rose-100'}">回報異常</button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        function updateTaskStatus(idx, status) {
-            state.dailyTasks[idx].status = status;
+        function setTaskStatus(idx, status) {
             const now = new Date();
-            state.dailyTasks[idx].time = status === 'done' ? `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}` : '';
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            state.dailyTasks[idx].status = status;
+            state.dailyTasks[idx].time = `${hh}:${mm}`;
             if (status !== 'issue') state.dailyTasks[idx].note = '';
-            renderDailyTasks();
             saveState();
-            showToast(status === 'done' ? '已確認任務完成！' : '已標記為未完成。');
+            renderDailyTasks();
+            runAiAudit(true);
+            showToast(status === 'done' ? '已確認完成！' : '已標記為未完成。');
         }
 
-        function reportTaskIssue(idx) {
+        function openIssueModal(idx) {
             activeIssueTaskIdx = idx;
-            document.getElementById('issueModalTaskTitle').textContent = `${state.dailyTasks[idx].id}｜${state.dailyTasks[idx].title}`;
-            document.getElementById('issueModalInput').value = state.dailyTasks[idx].note || '';
+            const task = state.dailyTasks[idx];
+            document.getElementById('issueModalTaskTitle').textContent = `[${task.freq}] ${task.title}`;
+            document.getElementById('issueModalInput').value = task.note || '';
             document.getElementById('issueModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('issueModalInput').focus(), 50);
         }
@@ -833,43 +967,57 @@
         function submitIssueModal() {
             if (activeIssueTaskIdx === null) return;
             const note = document.getElementById('issueModalInput').value.trim();
-            state.dailyTasks[activeIssueTaskIdx].status = 'issue';
-            state.dailyTasks[activeIssueTaskIdx].note = note || '未填寫說明';
+            if (!note) {
+                showToast('請輸入異常原因與處置說明！');
+                return;
+            }
             const now = new Date();
-            state.dailyTasks[activeIssueTaskIdx].time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-            closeIssueModal();
-            renderDailyTasks();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            state.dailyTasks[activeIssueTaskIdx].status = 'issue';
+            state.dailyTasks[activeIssueTaskIdx].note = note;
+            state.dailyTasks[activeIssueTaskIdx].time = `${hh}:${mm}`;
             saveState();
-            showToast('異常已回報並通知主管覆核！');
+            renderDailyTasks();
+            runAiAudit(true);
+            closeIssueModal();
+            showToast('已送出異常回報並通知主管覆核。');
+        }
+
+        function regenerateDailyTasks() {
+            state.dailyTasks = JSON.parse(JSON.stringify(DEFAULT_DAILY_TASKS));
+            saveState();
+            renderDailyTasks();
+            showToast('已重新生成今日固定任務清單！');
         }
 
         function renderDailyScores() {
-            if (!Array.isArray(state.dailyScores)) state.dailyScores = JSON.parse(JSON.stringify(DEFAULT_DAILY_SCORES));
-            const scores = state.dailyScores.map(s => Number(s.score || 0));
-            const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
-            const latest = scores.length > 0 ? scores[scores.length - 1].toFixed(1) : '0.0';
-
-            document.getElementById('dailyScoreStats').innerHTML = `
-                <div class="border border-blue-200 bg-blue-50/60 rounded-xl p-2.5">
-                    <div class="text-[10px] text-blue-700 font-semibold">累積記錄天數</div>
-                    <div class="text-lg font-bold text-blue-900 mt-0.5">${scores.length} <span class="text-xs font-normal text-blue-600">天</span></div>
+            const statsEl = document.getElementById('dailyScoreStats');
+            const bodyEl = document.getElementById('dailyScoresBody');
+            if (!statsEl || !bodyEl) return;
+            const scores = state.dailyScores || [];
+            const avg = scores.length > 0 ? (scores.reduce((s, r) => s + Number(r.score || 0), 0) / scores.length).toFixed(1) : '0.0';
+            const max = scores.length > 0 ? Math.max(...scores.map(r => Number(r.score || 0))).toFixed(1) : '0.0';
+            statsEl.innerHTML = `
+                <div class="border border-blue-200 bg-blue-50/70 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-blue-700">大數據累積平均分</div>
+                    <div class="text-xl font-bold text-blue-900 mt-0.5">${avg} <span class="text-xs font-normal text-blue-600">分</span></div>
                 </div>
-                <div class="border border-emerald-200 bg-emerald-50/60 rounded-xl p-2.5">
-                    <div class="text-[10px] text-emerald-700 font-semibold">大數據平均值</div>
-                    <div class="text-lg font-bold text-emerald-900 mt-0.5">${avg} <span class="text-xs font-normal text-emerald-600">分</span></div>
+                <div class="border border-emerald-200 bg-emerald-50/70 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-emerald-700">歷史最高日分</div>
+                    <div class="text-xl font-bold text-emerald-900 mt-0.5">${max} <span class="text-xs font-normal text-emerald-600">分</span></div>
                 </div>
-                <div class="border border-slate-200 bg-slate-50 rounded-xl p-2.5 col-span-2 sm:col-span-1">
-                    <div class="text-[10px] text-slate-600 font-semibold">最新產出分數</div>
-                    <div class="text-lg font-bold text-slate-800 mt-0.5">${latest} <span class="text-xs font-normal text-slate-500">分</span></div>
+                <div class="border border-slate-200 bg-slate-50 rounded-xl p-3">
+                    <div class="text-[11px] font-semibold text-slate-600">累積紀錄天數</div>
+                    <div class="text-xl font-bold text-slate-800 mt-0.5">${scores.length} <span class="text-xs font-normal text-slate-500">天</span></div>
                 </div>
             `;
-
-            document.getElementById('dailyScoresBody').innerHTML = state.dailyScores.slice().reverse().map(s => `
+            bodyEl.innerHTML = scores.slice().reverse().map(r => `
                 <tr class="hover:bg-slate-50">
-                    <td class="py-2 px-3 font-mono text-slate-700">${s.date}</td>
-                    <td class="py-2 px-3 text-slate-700 font-medium">${s.jobTitle}</td>
-                    <td class="py-2 px-3 text-center font-bold text-blue-700">${Number(s.score).toFixed(1)}</td>
-                    <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">${s.status}</span></td>
+                    <td class="py-2 px-3 font-mono text-slate-700">${r.date}</td>
+                    <td class="py-2 px-3 font-medium text-slate-800">${r.jobTitle}</td>
+                    <td class="py-2 px-3 text-center font-bold text-blue-700">${Number(r.score).toFixed(1)}</td>
+                    <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-semibold">${r.status}</span></td>
                 </tr>
             `).join('');
         }
@@ -878,354 +1026,362 @@
             const job = state.templates[state.activeJobIndex];
             const { total } = calcJobTotal(job);
             const today = new Date().toISOString().slice(0, 10);
-            if (!Array.isArray(state.dailyScores)) state.dailyScores = [];
-            const existIdx = state.dailyScores.findIndex(s => s.date === today && s.jobTitle === job.title);
-            if (existIdx >= 0) {
-                state.dailyScores[existIdx].score = total;
-                state.dailyScores[existIdx].status = '已更新';
+            const existing = state.dailyScores.find(r => r.date === today && r.jobTitle === job.title);
+            if (existing) {
+                existing.score = total;
+                existing.status = '已更新';
             } else {
                 state.dailyScores.push({ date: today, jobTitle: job.title, score: total, status: '自動結算' });
             }
+            saveState();
             renderDailyScores();
-            saveState();
-            showToast(`已記錄 ${today} 分數（${total.toFixed(1)} 分），並更新大數據平均值！`);
-        }
-
-        function regenerateDailyTasks() {
-            state.dailyTasks = JSON.parse(JSON.stringify(DEFAULT_DAILY_TASKS));
-            renderDailyTasks();
-            saveState();
-            showToast('已依今日排班與職務標準重新生成任務清單！');
+            showToast(`已記錄今日（${today}）分數：${total.toFixed(1)} 分！`);
         }
 
         function renderKpiTable() {
+            const tbody = document.getElementById('kpiTableBody');
+            if (!tbody) return;
             const job = state.templates[state.activeJobIndex];
             const disabled = state.finalized ? 'disabled' : '';
-            document.getElementById('kpiTableBody').innerHTML = job.kpis.map((k, idx) => {
+            tbody.innerHTML = job.kpis.map((k, idx) => {
                 const { rate, score } = calcSubItem(k);
-                const rateText = k.status === 'na' ? 'N/A' : (k.status === 'pending' || rate === null ? '待確認' : `${rate.toFixed(1)}%`);
-                const scoreText = k.status === 'na' ? 'N/A' : (k.status === 'pending' || score === null ? '待確認' : score.toFixed(2));
+                const rateText = rate === null ? (k.status === 'na' ? 'N/A' : '待確認') : `${rate.toFixed(1)}%`;
+                const scoreText = score === null ? (k.status === 'na' ? 'N/A' : '待確認') : score.toFixed(2);
+                const rowClass = k.status === 'na' ? 'bg-slate-50 text-slate-400' : k.status === 'pending' ? 'bg-amber-50/40' : 'hover:bg-slate-50';
                 return `
-                <tr class="hover:bg-slate-50/80">
-                    <td class="py-2 px-3 font-mono font-bold text-slate-600">${k.id}</td>
-                    <td class="py-2 px-3 text-slate-500 text-[11px]">${k.parent}</td>
-                    <td class="py-2 px-3 font-semibold text-slate-800">${k.name}</td>
-                    <td class="py-2 px-2 text-center font-bold text-slate-700">${k.weight}</td>
-                    <td class="py-2 px-2 text-center">
-                        <input ${disabled} type="number" step="any" value="${k.actual}" onchange="updateKpi(${idx}, 'actual', this.value)"
-                            class="w-20 text-center border border-slate-300 rounded px-1.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none ${k.status !== 'scoreable' ? 'bg-slate-100 text-slate-400' : 'bg-white'}">
-                    </td>
-                    <td class="py-2 px-2 text-center">
-                        <input ${disabled} type="number" step="any" value="${k.target}" onchange="updateKpi(${idx}, 'target', this.value)"
-                            class="w-20 text-center border border-slate-300 rounded px-1.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none ${k.status !== 'scoreable' ? 'bg-slate-100 text-slate-400' : 'bg-white'}">
-                    </td>
-                    <td class="py-2 px-2 text-center font-semibold ${rate !== null && rate >= 100 ? 'text-emerald-600' : 'text-slate-700'}">${rateText}</td>
-                    <td class="py-2 px-2 text-center font-bold text-blue-700">${scoreText}</td>
-                    <td class="py-2 px-3 text-center">
-                        <select ${disabled} onchange="updateKpi(${idx}, 'status', this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-[11px] bg-white">
-                            <option value="scoreable" ${k.status === 'scoreable' ? 'selected' : ''}>可計分</option>
-                            <option value="na" ${k.status === 'na' ? 'selected' : ''}>N/A 不適用</option>
-                            <option value="pending" ${k.status === 'pending' ? 'selected' : ''}>待確認</option>
-                        </select>
-                    </td>
-                </tr>`;
+                    <tr class="${rowClass}">
+                        <td class="py-2 px-3 font-mono font-bold text-slate-700">${k.id}</td>
+                        <td class="py-2 px-3 font-medium text-slate-800">${k.parent}</td>
+                        <td class="py-2 px-3 text-slate-600">${k.name}</td>
+                        <td class="py-2 px-2 text-center font-bold text-blue-700">${k.weight}</td>
+                        <td class="py-2 px-2 text-center">
+                            <input type="number" step="any" ${disabled} value="${k.actual}" onchange="updateKpiField(${idx}, 'actual', this.value)" class="w-20 text-center border border-slate-300 rounded px-1.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2 text-center">
+                            <input type="number" step="any" ${disabled} value="${k.target}" onchange="updateKpiField(${idx}, 'target', this.value)" class="w-20 text-center border border-slate-300 rounded px-1.5 py-1 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </td>
+                        <td class="py-2 px-2 text-center font-semibold">${rateText}</td>
+                        <td class="py-2 px-2 text-center font-bold text-slate-900">${scoreText}</td>
+                        <td class="py-2 px-3 text-center">
+                            <select ${disabled} onchange="updateKpiField(${idx}, 'status', this.value)" class="border border-slate-300 rounded px-1.5 py-1 text-[11px] bg-white focus:outline-none">
+                                <option value="scoreable" ${k.status === 'scoreable' ? 'selected' : ''}>可計分</option>
+                                <option value="na" ${k.status === 'na' ? 'selected' : ''}>N/A 不適用</option>
+                                <option value="pending" ${k.status === 'pending' ? 'selected' : ''}>待確認</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
             }).join('');
         }
 
-        function updateKpi(idx, field, val) {
-            state.templates[state.activeJobIndex].kpis[idx][field] = val;
+        function updateKpiField(idx, field, val) {
+            const job = state.templates[state.activeJobIndex];
+            if (field === 'status') {
+                job.kpis[idx].status = val;
+            } else {
+                job.kpis[idx][field] = val === '' ? '' : Number(val);
+            }
+            saveState();
             renderDashboard();
             renderKpiTable();
             runAiAudit(true);
-            saveState();
         }
 
         function toggleFinalize() {
+            if (state.currentUserRole === 'staff') {
+                showToast('僅主管或管理者可執行核定鎖定！');
+                return;
+            }
             state.finalized = !state.finalized;
+            saveState();
             renderDashboard();
             renderKpiTable();
-            saveState();
-            showToast(state.finalized ? '本月考核表已核定鎖定！' : '已解除鎖定，可繼續編輯。');
+            showToast(state.finalized ? '已完成本月分數核定鎖定！' : '已解除鎖定，可繼續編輯。');
         }
 
-        function runAiAudit(silent = false) {
+        function runAiAudit(silent) {
+            const container = document.getElementById('aiAuditResults');
+            if (!container) return;
             const job = state.templates[state.activeJobIndex];
             const findings = [];
-            let fullScoreCount = 0;
+
             job.kpis.forEach(k => {
-                const { rate } = calcSubItem(k);
-                if (k.status === 'pending' || k.actual === '' || k.target === '') {
-                    findings.push({ type: 'warn', title: `資料缺漏提醒：${k.id} ${k.name}`, desc: '尚未取得實際值或目標值，系統暫標記為「待確認」，請補齊後再行結算。' });
-                } else if (rate !== null && rate >= 100) {
-                    fullScoreCount++;
+                if (k.status === 'pending' || (k.status === 'scoreable' && (k.actual === '' || k.target === ''))) {
+                    findings.push({ type: 'warn', title: `[資料缺漏] ${k.id} ${k.name}`, desc: '尚未填寫完整實際值或目標值，系統標記為「待確認」，補件前僅列暫算。' });
+                } else if (k.status === 'scoreable' && Number(k.target) > 0 && (Number(k.actual) / Number(k.target)) >= 1.2) {
+                    findings.push({ type: 'info', title: `[高標異常提示] ${k.id} ${k.name}`, desc: '達成率達 120% 以上，建議主管覆核原始報表口徑是否一致。' });
                 }
             });
-            if (fullScoreCount >= Math.ceil(job.kpis.length * 0.7)) {
-                findings.push({ type: 'info', title: `滿分異常分析（${fullScoreCount} / ${job.kpis.length} 項滿分）`, desc: '多數指標達 100% 滿分，建議主管抽查 POS 報表與任務打卡紀錄是否一致，此僅為覆核提醒，非認定異常。' });
-            }
+
             const issueTasks = state.dailyTasks.filter(t => t.status === 'issue');
-            if (issueTasks.length > 0) {
-                findings.push({ type: 'alert', title: `任務異常偵測（${issueTasks.length} 件）`, desc: `偵測到「${issueTasks.map(t => t.title).join('、')}」有員工異常回報，建議連結至改善追蹤清單。` });
-            }
+            issueTasks.forEach(t => {
+                findings.push({ type: 'alert', title: `[任務異常待覆核] ${t.title}`, desc: `異常說明：${t.note || '無'}（回報時間：${t.time || '-'}）` });
+            });
+
             if (findings.length === 0) {
-                findings.push({ type: 'ok', title: '數據合理性檢測通過', desc: '目前未發現缺漏資料或顯著異常，符合月度結算標準。' });
+                findings.push({ type: 'ok', title: '目前未偵測到資料缺漏或異常', desc: '所有已填寫指標皆符合固定規則引擎邏輯，可進行主管覆核。' });
             }
-            const colorMap = {
-                warn: 'border-amber-300 bg-amber-50 text-amber-900',
-                info: 'border-blue-200 bg-blue-50 text-blue-900',
-                alert: 'border-rose-200 bg-rose-50 text-rose-900',
-                ok: 'border-emerald-200 bg-emerald-50 text-emerald-900'
-            };
-            document.getElementById('aiAuditResults').innerHTML = findings.map(f => `
-                <div class="border rounded-xl p-3 ${colorMap[f.type]}">
-                    <div class="font-bold text-xs mb-1">${f.title}</div>
-                    <div class="text-[11px] opacity-90">${f.desc}</div>
-                </div>
-            `).join('');
-            if (!silent) showToast('AI 數據合理性檢測完成！');
+
+            container.innerHTML = findings.map(f => {
+                const style = f.type === 'ok'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                    : f.type === 'alert'
+                    ? 'border-rose-200 bg-rose-50 text-rose-900'
+                    : f.type === 'warn'
+                    ? 'border-amber-200 bg-amber-50 text-amber-900'
+                    : 'border-blue-200 bg-blue-50 text-blue-900';
+                return `
+                    <div class="border rounded-xl p-3 ${style}">
+                        <div class="text-xs font-bold">${f.title}</div>
+                        <div class="text-[11px] opacity-90 mt-1">${f.desc}</div>
+                    </div>
+                `;
+            }).join('');
+            if (!silent) showToast('已完成 AI 輔助驗證掃描！');
         }
 
         function renderRanking() {
-            const filter = document.getElementById('rankingDeptFilter').value;
-            const list = state.roster
-                .filter(r => !r.resigned && (filter === 'ALL' || r.dept === filter))
-                .slice()
-                .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+            const deptFilter = document.getElementById('rankingDeptFilter')?.value || 'ALL';
+            const activeRoster = state.roster.filter(r => !r.resigned);
+            const filtered = deptFilter === 'ALL' ? activeRoster : activeRoster.filter(r => r.dept === deptFilter);
+            const sorted = filtered.slice().sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
 
-            const scores = list.map(r => Number(r.score || 0));
-            const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
-            const max = scores.length > 0 ? Math.max(...scores).toFixed(1) : '0.0';
-            const min = scores.length > 0 ? Math.min(...scores).toFixed(1) : '0.0';
-            document.getElementById('rankingAvgCards').innerHTML = `
-                <div class="border border-blue-200 bg-blue-50/50 rounded-xl p-2.5">
-                    <div class="text-[10px] text-blue-700 font-semibold">目前篩選在職人數</div>
-                    <div class="text-lg font-bold text-blue-900 mt-0.5">${list.length} <span class="text-xs font-normal text-blue-600">人</span></div>
-                </div>
-                <div class="border border-emerald-200 bg-emerald-50/50 rounded-xl p-2.5">
-                    <div class="text-[10px] text-emerald-700 font-semibold">平均考核分數</div>
-                    <div class="text-lg font-bold text-emerald-900 mt-0.5">${avg} <span class="text-xs font-normal text-emerald-600">分</span></div>
-                </div>
-                <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-2.5">
-                    <div class="text-[10px] text-amber-700 font-semibold">最高考核分數</div>
-                    <div class="text-lg font-bold text-amber-900 mt-0.5">${max} <span class="text-xs font-normal text-amber-600">分</span></div>
-                </div>
-                <div class="border border-slate-200 bg-slate-50 rounded-xl p-2.5">
-                    <div class="text-[10px] text-slate-600 font-semibold">最低考核分數</div>
-                    <div class="text-lg font-bold text-slate-800 mt-0.5">${min} <span class="text-xs font-normal text-slate-500">分</span></div>
-                </div>
-            `;
+            const avgCards = document.getElementById('rankingAvgCards');
+            if (avgCards) {
+                const scores = sorted.map(r => Number(r.score || 0));
+                const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+                const max = scores.length > 0 ? Math.max(...scores).toFixed(1) : '0.0';
+                const min = scores.length > 0 ? Math.min(...scores).toFixed(1) : '0.0';
+                avgCards.innerHTML = `
+                    <div class="border border-blue-200 bg-blue-50/70 rounded-xl p-3">
+                        <div class="text-[11px] text-blue-700 font-semibold">在職平均分數</div>
+                        <div class="text-xl font-bold text-blue-900 mt-0.5">${avg}</div>
+                    </div>
+                    <div class="border border-emerald-200 bg-emerald-50/70 rounded-xl p-3">
+                        <div class="text-[11px] text-emerald-700 font-semibold">最高分</div>
+                        <div class="text-xl font-bold text-emerald-900 mt-0.5">${max}</div>
+                    </div>
+                    <div class="border border-amber-200 bg-amber-50/70 rounded-xl p-3">
+                        <div class="text-[11px] text-amber-700 font-semibold">最低分</div>
+                        <div class="text-xl font-bold text-amber-900 mt-0.5">${min}</div>
+                    </div>
+                    <div class="border border-slate-200 bg-slate-50 rounded-xl p-3">
+                        <div class="text-[11px] text-slate-600 font-semibold">列入排名人數</div>
+                        <div class="text-xl font-bold text-slate-900 mt-0.5">${sorted.length} 人</div>
+                    </div>
+                `;
+            }
 
-            document.getElementById('rankingTableBody').innerHTML = list.map((r, i) => {
-                const rankBadge = i === 0 ? '🥇 1' : i === 1 ? '🥈 2' : i === 2 ? '🥉 3' : `${i + 1}`;
-                const promoText = r.promoteDate ? `${r.promoteDate} (${r.promoteNote || '升任'})` : '-';
-                const promoYears = r.promoteDate ? calcYearsOfService(r.promoteDate) : '-';
+            const tbody = document.getElementById('rankingTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = sorted.map((r, i) => {
+                const medal = i === 0 ? '🥇 1' : i === 1 ? '🥈 2' : i === 2 ? '🥉 3' : i + 1;
                 return `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2 px-3 text-center font-bold">${rankBadge}</td>
-                    <td class="py-2 px-3 font-mono text-slate-600">${r.empId}</td>
-                    <td class="py-2 px-3 font-bold text-slate-800">${r.name}</td>
-                    <td class="py-2 px-3 text-slate-600">${r.dept}</td>
-                    <td class="py-2 px-3 text-slate-700">${r.title}</td>
-                    <td class="py-2 px-3 text-slate-600">${calcYearsOfService(r.hireDate)}</td>
-                    <td class="py-2 px-3 text-indigo-700 font-medium">${promoYears}</td>
-                    <td class="py-2 px-3 text-[11px] text-slate-500">${promoText}</td>
-                    <td class="py-2 px-3 text-right font-bold text-blue-700">${Number(r.score || 0).toFixed(1)}</td>
-                </tr>`;
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 text-center font-bold">${medal}</td>
+                        <td class="py-2 px-3 font-mono">${r.empId}</td>
+                        <td class="py-2 px-3 font-bold text-slate-800">${r.name}</td>
+                        <td class="py-2 px-3 text-slate-600">${r.dept}</td>
+                        <td class="py-2 px-3 text-slate-600">${r.title}</td>
+                        <td class="py-2 px-3 text-slate-600">${calcYearsOfService(r.hireDate)}</td>
+                        <td class="py-2 px-3 text-slate-600">${r.promoteDate ? calcYearsOfService(r.promoteDate) : '-'}</td>
+                        <td class="py-2 px-3 text-slate-500">${r.promoteNote || '-'}</td>
+                        <td class="py-2 px-3 text-right font-bold text-blue-700">${Number(r.score || 0).toFixed(1)}</td>
+                    </tr>
+                `;
             }).join('');
         }
 
         function renderQualitative() {
-            document.getElementById('qualitativeList').innerHTML = state.qualitative.map((q, idx) => `
-                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/40 flex flex-col gap-2">
+            const container = document.getElementById('qualitativeList');
+            if (!container) return;
+            container.innerHTML = state.qualitative.map((q, idx) => `
+                <div class="border border-slate-200 rounded-xl p-3 bg-white flex flex-col gap-2">
                     <div>
-                        <div class="font-bold text-xs text-slate-800">${q.id}. ${q.title}</div>
+                        <div class="text-xs font-bold text-slate-800">${q.id}. ${q.title}</div>
                         <div class="text-[11px] text-slate-500 mt-0.5">${q.desc}</div>
                     </div>
-                    <textarea rows="2" placeholder="記錄具體事件、可觀察行為、改善約定與追蹤日期..." onchange="state.qualitative[${idx}].record = this.value; saveState();"
-                        class="w-full border border-slate-200 rounded-lg p-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">${q.record || ''}</textarea>
+                    <textarea rows="2" placeholder="記錄具體事件、可觀察行為與改善約定（不加減量化分）..." onchange="state.qualitative[${idx}].record = this.value; saveState();" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">${q.record || ''}</textarea>
                 </div>
             `).join('');
         }
 
         function renderBackendJobs() {
-            document.getElementById('backendJobsGrid').innerHTML = state.templates.map((t, i) => `
-                <button onclick="changeJobTemplate(${i})" class="p-3 rounded-xl border text-left transition-all hover:border-blue-400 hover:shadow-sm ${i === state.activeJobIndex ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 bg-white'}">
-                    <div class="flex items-center justify-between text-[10px] mb-1">
-                        <span class="font-mono font-bold text-blue-700">${t.id}</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${t.category}</span>
+            const grid = document.getElementById('backendJobsGrid');
+            if (!grid) return;
+            grid.innerHTML = state.templates.map((t, i) => `
+                <div onclick="changeJobTemplate(${i})" class="border border-slate-200 rounded-xl p-3 bg-white hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition-all">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${t.id}</span>
+                        <span class="text-[10px] text-blue-600 font-semibold">${t.category}</span>
                     </div>
-                    <div class="font-bold text-xs text-slate-800">${t.title}</div>
-                    <div class="text-[11px] text-slate-400 mt-1">共 ${t.kpis.length} 個量化子項</div>
-                </button>
+                    <div class="text-sm font-bold text-slate-800 mt-1.5">${t.title}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">量化指標：${t.kpis.length} 項 ｜ 總配分 100 分</div>
+                </div>
             `).join('');
         }
 
         function renderRoster() {
-            const showResigned = document.getElementById('showResignedToggle')?.checked || false;
-            const activeList = state.roster.filter(r => !r.resigned);
-            const activeScores = activeList.map(r => Number(r.score || 0));
-            const activeAvg = activeScores.length > 0 ? (activeScores.reduce((a, b) => a + b, 0) / activeScores.length).toFixed(1) : '0.0';
-            const resignedCount = state.roster.length - activeList.length;
+            const depts = ['管理與督導層', '主任層', '櫃檯人員', '外場人員', '後場人員'];
+            const activeRoster = state.roster.filter(r => !r.resigned);
+            const deptGrid = document.getElementById('deptStatsGrid');
+            if (deptGrid) {
+                deptGrid.innerHTML = depts.map(d => {
+                    const actual = activeRoster.filter(r => r.dept === d).length;
+                    const target = Number(state.deptTargets[d] || 0);
+                    const diff = actual - target;
+                    const statusColor = diff === 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-amber-700 bg-amber-50 border-amber-200';
+                    return `
+                        <div class="border rounded-xl p-3 ${statusColor}">
+                            <div class="text-[11px] font-bold">${d}</div>
+                            <div class="text-lg font-bold mt-0.5">${actual} / ${target} <span class="text-xs font-normal">人</span></div>
+                            <div class="text-[10px] mt-0.5">${diff === 0 ? '人數相符' : diff > 0 ? `超編 ${diff} 人` : `缺額 ${Math.abs(diff)} 人`}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
 
-            const banner = document.getElementById('rosterAvgBanner');
-            if (banner) {
-                banner.innerHTML = `
-                    <div><strong>全集團在職統計：</strong>在職 <b>${activeList.length}</b> 人、已離職隱藏 <b>${resignedCount}</b> 人。</div>
-                    <div><strong>在職平均考核分數：</strong><span class="text-sm font-bold text-blue-700">${activeAvg}</span> 分</div>
+            const avgBanner = document.getElementById('rosterAvgBanner');
+            if (avgBanner) {
+                const scores = activeRoster.map(r => Number(r.score || 0));
+                const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+                avgBanner.innerHTML = `
+                    <span>在職總人數：<strong>${activeRoster.length} 人</strong>（已排除離職隱藏 ${state.roster.length - activeRoster.length} 人）</span>
+                    <span>全體在職平均考核分數：<strong class="text-sm text-blue-700">${avg} 分</strong></span>
                 `;
             }
 
-            // 部門統計（僅計算在職人員）
-            const counts = {};
-            activeList.forEach(r => { counts[r.dept] = (counts[r.dept] || 0) + 1; });
-            const depts = Object.keys(state.deptTargets);
-            document.getElementById('deptStatsGrid').innerHTML = depts.map(d => {
-                const actual = counts[d] || 0;
-                const target = state.deptTargets[d];
-                const diff = actual - target;
-                const ok = diff === 0;
+            const showResigned = document.getElementById('showResignedToggle')?.checked;
+            const list = showResigned ? state.roster : activeRoster;
+            const tbody = document.getElementById('rosterTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = list.map(r => {
+                const realIdx = state.roster.indexOf(r);
                 return `
-                <div class="border rounded-xl p-2.5 ${ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'}">
-                    <div class="text-[11px] font-bold text-slate-700">${d}</div>
-                    <div class="flex items-baseline justify-between mt-1">
-                        <span class="text-lg font-bold ${ok ? 'text-emerald-700' : 'text-amber-700'}">${actual} 人</span>
-                        <span class="text-[10px] text-slate-500">編制 ${target} (${ok ? '相符' : diff > 0 ? '+' + diff : diff})</span>
-                    </div>
-                </div>`;
+                    <tr class="${r.resigned ? 'bg-slate-100 text-slate-400' : 'hover:bg-slate-50'}">
+                        <td class="py-1.5 px-2"><input type="text" value="${r.empId}" onchange="state.roster[${realIdx}].empId=this.value;saveState();" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-xs font-mono"></td>
+                        <td class="py-1.5 px-2"><input type="text" value="${r.name}" onchange="state.roster[${realIdx}].name=this.value;saveState();renderRanking();" class="w-20 border border-slate-200 rounded px-1.5 py-0.5 text-xs font-bold"></td>
+                        <td class="py-1.5 px-2">
+                            <select onchange="state.roster[${realIdx}].dept=this.value;saveState();renderRoster();renderRanking();" class="border border-slate-200 rounded px-1 py-0.5 text-xs bg-white">
+                                ${depts.map(d => `<option value="${d}" ${r.dept === d ? 'selected' : ''}>${d}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="py-1.5 px-2"><input type="text" value="${r.title}" onchange="state.roster[${realIdx}].title=this.value;saveState();" class="w-28 border border-slate-200 rounded px-1.5 py-0.5 text-xs"></td>
+                        <td class="py-1.5 px-2"><input type="date" value="${r.hireDate || ''}" onchange="state.roster[${realIdx}].hireDate=this.value;saveState();renderRoster();renderRanking();" class="border border-slate-200 rounded px-1 py-0.5 text-xs"></td>
+                        <td class="py-1.5 px-2 text-center font-medium">${calcYearsOfService(r.hireDate)}</td>
+                        <td class="py-1.5 px-2"><input type="date" value="${r.promoteDate || ''}" onchange="state.roster[${realIdx}].promoteDate=this.value;saveState();renderRoster();renderRanking();" class="border border-slate-200 rounded px-1 py-0.5 text-xs"></td>
+                        <td class="py-1.5 px-2 text-center font-medium">${r.promoteDate ? calcYearsOfService(r.promoteDate) : '-'}</td>
+                        <td class="py-1.5 px-2"><input type="text" value="${r.promoteNote || ''}" onchange="state.roster[${realIdx}].promoteNote=this.value;saveState();renderRanking();" class="w-28 border border-slate-200 rounded px-1.5 py-0.5 text-xs"></td>
+                        <td class="py-1.5 px-2 text-center"><input type="number" step="0.1" value="${r.score || 0}" onchange="state.roster[${realIdx}].score=Number(this.value);saveState();renderRoster();renderRanking();" class="w-16 text-center border border-slate-200 rounded px-1 py-0.5 text-xs font-bold text-blue-700"></td>
+                        <td class="py-1.5 px-2 text-center">
+                            <button onclick="toggleResigned(${realIdx})" class="px-2 py-0.5 rounded text-[11px] font-semibold ${r.resigned ? 'bg-emerald-600 text-white' : 'bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-700'}">
+                                ${r.resigned ? '復職顯示' : '離職隱藏'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
             }).join('');
-
-            // 表格（依是否勾選顯示離職隱藏人員）
-            document.getElementById('rosterTableBody').innerHTML = state.roster.map((r, i) => {
-                if (r.resigned && !showResigned) return '';
-                const promoYears = r.promoteDate ? calcYearsOfService(r.promoteDate) : '-';
-                return `
-                <tr class="hover:bg-slate-50 ${r.resigned ? 'bg-slate-100/80 opacity-60' : ''}">
-                    <td class="py-1.5 px-2"><input value="${r.empId}" onchange="updateRoster(${i}, 'empId', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
-                    <td class="py-1.5 px-2"><input value="${r.name}" onchange="updateRoster(${i}, 'name', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
-                    <td class="py-1.5 px-2">
-                        <select onchange="updateRoster(${i}, 'dept', this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-xs bg-white">
-                            ${depts.map(d => `<option value="${d}" ${r.dept === d ? 'selected' : ''}>${d}</option>`).join('')}
-                        </select>
-                    </td>
-                    <td class="py-1.5 px-2"><input value="${r.title}" onchange="updateRoster(${i}, 'title', this.value)" class="w-32 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
-                    <td class="py-1.5 px-2"><input type="date" value="${r.hireDate}" onchange="updateRoster(${i}, 'hireDate', this.value)" class="border border-slate-200 rounded px-1 py-1 text-[11px]"></td>
-                    <td class="py-1.5 px-2 text-center font-semibold text-slate-700 whitespace-nowrap">${calcYearsOfService(r.hireDate)}</td>
-                    <td class="py-1.5 px-2"><input type="date" value="${r.promoteDate || ''}" onchange="updateRoster(${i}, 'promoteDate', this.value)" class="border border-slate-200 rounded px-1 py-1 text-[11px]"></td>
-                    <td class="py-1.5 px-2 text-center font-semibold text-indigo-700 whitespace-nowrap">${promoYears}</td>
-                    <td class="py-1.5 px-2"><input value="${r.promoteNote || ''}" placeholder="升任註記" onchange="updateRoster(${i}, 'promoteNote', this.value)" class="w-28 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
-                    <td class="py-1.5 px-2 text-center"><input type="number" step="0.1" value="${r.score}" onchange="updateRoster(${i}, 'score', this.value)" class="w-16 text-center border border-slate-200 rounded px-1 py-1 text-xs"></td>
-                    <td class="py-1.5 px-2 text-center">
-                        <button onclick="toggleResigned(${i})" class="px-2 py-1 rounded text-[11px] font-semibold ${r.resigned ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-200 text-slate-700 hover:bg-amber-100 hover:text-amber-800'}">
-                            ${r.resigned ? '復職顯示' : '離職隱藏'}
-                        </button>
-                    </td>
-                </tr>`;
-            }).join('');
-        }
-
-        function updateRoster(idx, field, val) {
-            state.roster[idx][field] = val;
-            renderRoster();
-            renderRanking();
-            saveState();
         }
 
         function addRosterRow() {
-            state.roster.push({ empId: `BL0${state.roster.length + 10}`, name: '新員工', dept: '外場人員', title: '早班外場', hireDate: new Date().toISOString().slice(0, 10), promoteDate: '', promoteNote: '', score: 0, resigned: false });
+            state.roster.push({ empId: 'BL' + String(state.roster.length + 10).padStart(3, '0'), name: '新進人員', dept: '櫃檯人員', title: '早班櫃檯', hireDate: new Date().toISOString().slice(0, 10), promoteDate: '', promoteNote: '', score: 85, resigned: false });
+            saveState();
             renderRoster();
             renderRanking();
-            saveState();
+            showToast('已新增一筆人員資料。');
         }
 
         function toggleResigned(idx) {
             state.roster[idx].resigned = !state.roster[idx].resigned;
+            saveState();
             renderRoster();
             renderRanking();
-            saveState();
-            showToast(state.roster[idx].resigned ? `已將 ${state.roster[idx].name} 設為離職隱藏（不計入排名與平均）` : `已將 ${state.roster[idx].name} 恢復為在職顯示`);
+            showToast(state.roster[idx].resigned ? '已設為離職隱藏（不計入排名與人數）。' : '已恢復為在職顯示。');
         }
 
-        // ================= 匯出 / 匯入 =================
+        // ================= 匯出 / 匯入 / 備份 =================
+        function downloadFile(filename, content, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
         function exportKpiCsv() {
             const job = state.templates[state.activeJobIndex];
             const rows = [['代碼', '考核項目', '量化指標', '配分', '實際值', '目標值', '達成率', '得分', '狀態']];
             job.kpis.forEach(k => {
                 const { rate, score } = calcSubItem(k);
-                rows.push([k.id, k.parent, k.name, k.weight, k.actual, k.target, rate !== null ? rate.toFixed(1) + '%' : '', score !== null ? score.toFixed(2) : '', k.status]);
+                rows.push([k.id, k.parent, k.name, k.weight, k.actual, k.target, rate === null ? '' : rate.toFixed(1) + '%', score === null ? '' : score.toFixed(2), k.status]);
             });
-            downloadCsv(rows, `${job.title}_考核表_${state.evalMonth}.csv`);
+            downloadFile(`${job.title}_考核表.csv`, '\uFEFF' + rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8;');
+            showToast('已匯出考核表 CSV！');
         }
 
         function exportRankingCsv() {
-            const rows = [['工號', '姓名', '部門', '職務', '總年資', '升任日期', '升任主管職年資', '升任註記', '考核分數']];
-            state.roster.filter(r => !r.resigned).slice().sort((a, b) => b.score - a.score).forEach(r => {
-                rows.push([r.empId, r.name, r.dept, r.title, calcYearsOfService(r.hireDate), r.promoteDate, r.promoteDate ? calcYearsOfService(r.promoteDate) : '-', r.promoteNote, r.score]);
+            const activeRoster = state.roster.filter(r => !r.resigned).sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+            const rows = [['名次', '工號', '姓名', '部門', '職務', '總年資', '升任主管職年資', '升任註記', '分數']];
+            activeRoster.forEach((r, i) => {
+                rows.push([i + 1, r.empId, r.name, r.dept, r.title, calcYearsOfService(r.hireDate), r.promoteDate ? calcYearsOfService(r.promoteDate) : '-', r.promoteNote || '', r.score]);
             });
-            downloadCsv(rows, `不老松集團6024_自動排名_${state.evalMonth}.csv`);
+            downloadFile('不老松_自動排名.csv', '\uFEFF' + rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8;');
+            showToast('已匯出自動排名 CSV！');
         }
 
         function downloadRosterTemplate() {
-            const rows = [['工號', '姓名', '部門', '職務', '到職日', '升任日期', '升任註記', '考核分數'], ['BL099', '王小明', '外場人員', '早班外場', '2025-01-15', '', '', '88.5']];
-            downloadCsv(rows, '不老松_名單匯入範本.csv');
+            const csv = '\uFEFF工號,姓名,部門,職務,到職日,升任日期,升任註記,分數\nBL020,陳小明,櫃檯人員,早班櫃檯,2025-01-15,,,90';
+            downloadFile('名單匯入範本.csv', csv, 'text/csv;charset=utf-8;');
+            showToast('已下載 CSV 匯入範本。');
         }
 
-        function downloadCsv(rows, filename) {
-            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = filename;
-            a.click();
-        }
-
-        function importRosterCsv(e) {
-            const file = e.target.files[0];
+        function importRosterCsv(event) {
+            const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = ev => {
-                const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
-                let added = 0;
+            reader.onload = e => {
+                const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+                let count = 0;
                 for (let i = 1; i < lines.length; i++) {
-                    const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
-                    if (cols[0] && cols[1]) {
-                        state.roster.push({ empId: cols[0], name: cols[1], dept: cols[2] || '外場人員', title: cols[3] || '早班外場', hireDate: cols[4] || '', promoteDate: cols[5] || '', promoteNote: cols[6] || '', score: Number(cols[7]) || 0 });
-                        added++;
+                    const cols = lines[i].split(',').map(c => c.trim());
+                    if (cols.length >= 4 && cols[0]) {
+                        state.roster.push({ empId: cols[0], name: cols[1] || '', dept: cols[2] || '櫃檯人員', title: cols[3] || '', hireDate: cols[4] || '', promoteDate: cols[5] || '', promoteNote: cols[6] || '', score: Number(cols[7] || 85), resigned: false });
+                        count++;
                     }
                 }
+                saveState();
                 renderRoster();
                 renderRanking();
-                saveState();
-                showToast(`已成功匯入 ${added} 筆名單資料！`);
+                showToast(`成功匯入 ${count} 筆名單資料！`);
             };
             reader.readAsText(file, 'utf-8');
         }
 
         function exportJsonBackup() {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `不老松考核系統備份_${state.evalMonth}.json`;
-            a.click();
+            downloadFile('bulaosong_6024_backup.json', JSON.stringify(state, null, 2), 'application/json');
+            showToast('已下載 JSON 系統備份檔。');
         }
 
-        function importJsonBackup(e) {
-            const file = e.target.files[0];
+        function importJsonBackup(event) {
+            const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = ev => {
+            reader.onload = e => {
                 try {
-                    const parsed = JSON.parse(ev.target.result);
+                    const parsed = JSON.parse(e.target.result);
                     if (parsed && Array.isArray(parsed.templates)) {
                         state = { ...state, ...parsed };
                         saveState();
                         renderAll();
-                        showToast('JSON 備份還原成功！');
+                        showToast('成功還原 JSON 備份！');
                     }
                 } catch (err) {
-                    showToast('備份檔格式錯誤！');
+                    showToast('備份檔格式錯誤，還原失敗。');
                 }
             };
-            reader.readAsText(file, 'utf-8');
+            reader.readAsText(file);
         }
 
         function resetAllData() {
@@ -1234,23 +1390,19 @@
         }
 
         function renderAll() {
+            const isBackend = state.appMode === 'backend';
+            document.getElementById('frontendView').classList.toggle('hidden', isBackend);
+            document.getElementById('backendView').classList.toggle('hidden', !isBackend);
             renderHeaderControls();
-            if (state.appMode === 'frontend') {
-                document.getElementById('frontendView').classList.remove('hidden');
-                document.getElementById('backendView').classList.add('hidden');
-                renderDashboard();
-                renderDailyTasks();
-                renderDailyScores();
-                renderKpiTable();
-                renderRanking();
-                renderQualitative();
-                runAiAudit(true);
-            } else {
-                document.getElementById('frontendView').classList.add('hidden');
-                document.getElementById('backendView').classList.remove('hidden');
-                renderBackendJobs();
-                renderRoster();
-            }
+            renderDashboard();
+            renderDailyTasks();
+            renderDailyScores();
+            renderKpiTable();
+            runAiAudit(true);
+            renderRanking();
+            renderQualitative();
+            renderBackendJobs();
+            renderRoster();
         }
 
         // 初始化
