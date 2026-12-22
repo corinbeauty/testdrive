@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手舞足道集團－17大職務 AI 量化考核評量系統 (V2)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        @media print {
+            body { background: white !important; color: black !important; font-size: 11px !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .shadow-sm, .shadow, .shadow-md, .shadow-lg { box-shadow: none !important; }
+            input, select, textarea { border: none !important; background: transparent !important; appearance: none !important; padding: 0 !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">
+                    手
+                </div>
+                <div class="truncate">
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">手舞足道集團－17大職務 AI 量化考核評量系統</h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block truncate">管理層(4) ＋ 主任層(4) ＋ 櫃檯(3) ＋ 外場(3) ＋ 後場(3) ＝ 17 大職務完整版</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden md:flex items-center bg-slate-800 rounded-lg px-2 py-1 border border-slate-700">
+                    <span class="text-[11px] text-slate-400 mr-1.5">目前職務:</span>
+                    <select id="globalRoleTemplateSelect" class="bg-transparent text-xs font-medium text-blue-300 focus:outline-none cursor-pointer pr-1"></select>
+                </div>
+
+                <div class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700 text-xs">
+                    <button onclick="switchUserRole('staff')" id="btnRole-staff" class="px-2.5 py-1 rounded font-medium transition-colors">受評者</button>
+                    <button onclick="switchUserRole('supervisor')" id="btnRole-supervisor" class="px-2.5 py-1 rounded font-medium transition-colors">審核主管</button>
+                    <button onclick="switchUserRole('admin')" id="btnRole-admin" class="px-2.5 py-1 rounded font-medium transition-colors">系統管理員</button>
+                </div>
+
+                <button onclick="toggleAppMode()" id="btnToggleMode" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors shadow flex items-center gap-1.5">
+                    <span id="modeBtnText">後台管理</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 列印專用表頭 -->
+    <div class="print-only p-4 border-b-2 border-slate-800 mb-4">
+        <div class="flex justify-between items-end">
+            <div>
+                <h1 class="text-xl font-bold">手舞足道集團－職務 AI 量化績效考核表</h1>
+                <p class="text-xs text-slate-600 mt-1" id="printHeaderMeta"></p>
+            </div>
+            <div class="text-right">
+                <div class="text-xs text-slate-500">核定總分</div>
+                <div class="text-2xl font-bold tabular-nums" id="printHeaderScore">0.0</div>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+
+        <!-- ================= 前台：考核評量模式 ================= -->
+        <div id="frontendView" class="flex flex-col gap-3">
+            <!-- 狀態控制列 -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <span id="roleBadge" class="px-2.5 py-1 rounded-full font-semibold bg-blue-100 text-blue-800"></span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-500">考核月：</span>
+                        <input type="month" id="evalMonth" value="2026-12" class="border border-slate-300 rounded px-2 py-0.5 text-xs font-medium tabular-nums">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-500">門店/轄區：</span>
+                        <input type="text" id="evalRegion" value="中區直營轄區" class="border border-slate-300 rounded px-2 py-0.5 text-xs w-36">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-500">狀態：</span>
+                        <span id="finalStatusBadge" class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800">暫算（進行中）</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="exportCSV()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">匯出 CSV</button>
+                    <button onclick="window.print()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium">列印 A4</button>
+                    <button onclick="finalizeEvaluation()" id="btnFinalize" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">核定總分</button>
+                </div>
+            </div>
+
+            <!-- 儀表板卡片 -->
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
+                <div class="bg-gradient-to-br from-slate-900 to-blue-900 text-white rounded-xl p-3.5 shadow-sm col-span-2 lg:col-span-1 flex flex-col justify-between">
+                    <div class="text-[11px] text-blue-200 font-medium">核定總分 (滿分100)</div>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span id="dashTotalScore" class="text-3xl font-bold tabular-nums">0.0</span>
+                        <span class="text-xs text-blue-300">分</span>
+                    </div>
+                    <div id="dashScoreFormula" class="text-[10px] text-blue-200/80 mt-1 truncate"></div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
+                    <div class="text-[11px] text-slate-500 font-medium">適用配分合計</div>
+                    <div class="text-2xl font-bold text-slate-800 tabular-nums mt-1" id="dashApplicableWeight">100</div>
+                    <div class="text-[10px] text-slate-400">排除 N/A 與待確認</div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-amber-200 p-3 shadow-sm flex flex-col justify-between">
+                    <div class="text-[11px] text-amber-700 font-medium">待確認項數</div>
+                    <div class="text-2xl font-bold text-amber-600 tabular-nums mt-1" id="dashPendingCount">0</div>
+                    <div class="text-[10px] text-amber-600/80">缺資料 / 未核定</div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
+                    <div class="text-[11px] text-slate-500 font-medium">N/A 項數</div>
+                    <div class="text-2xl font-bold text-slate-600 tabular-nums mt-1" id="dashNACount">0</div>
+                    <div class="text-[10px] text-slate-400">核准無事件不計分</div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm col-span-2 flex flex-col justify-center gap-1.5">
+                    <div class="text-[11px] font-semibold text-slate-700 flex justify-between">
+                        <span id="dashJobTitleLabel">職務得分進度</span>
+                        <span class="text-slate-400 font-normal">即時自動結算</span>
+                    </div>
+                    <div id="sectionProgressBars" class="flex flex-col gap-1.5 text-[11px]"></div>
+                </div>
+            </div>
+
+            <!-- 評量內容區 -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50/80 px-3 flex items-center justify-between overflow-x-auto no-print">
+                    <nav class="flex gap-1">
+                        <button onclick="switchTab('kpi')" id="tab-kpi" class="tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap">量化考核評量表</button>
+                        <button onclick="switchTab('qualitative')" id="tab-qualitative" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">定性管理職責 (8項)</button>
+                        <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">AI 統計規則說明</button>
+                    </nav>
+                    <div class="text-[11px] text-slate-500 hidden sm:block whitespace-nowrap pl-2">
+                        計分公式：子項得分 = 配分 × min(實際 ÷ 目標, 100%)
+                    </div>
+                </div>
+
+                <!-- 量化表格 -->
+                <div id="content-kpi" class="tab-content p-0">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 sticky top-0 z-10">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-semibold w-14">代碼</th>
+                                    <th class="py-2.5 px-2 font-semibold min-w-[200px]">考核項目與子項指標</th>
+                                    <th class="py-2.5 px-2 font-semibold text-right w-14">配分</th>
+                                    <th class="py-2.5 px-2 font-semibold w-28">實際值 / 分子</th>
+                                    <th class="py-2.5 px-2 font-semibold w-28">目標值 / 分母</th>
+                                    <th class="py-2.5 px-2 font-semibold text-right w-20">達成率</th>
+                                    <th class="py-2.5 px-2 font-semibold text-right w-16">得分</th>
+                                    <th class="py-2.5 px-2 font-semibold w-28">狀態</th>
+                                    <th class="py-2.5 px-3 font-semibold min-w-[160px]">證據 ID / 備註</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kpiTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 定性職責 -->
+                <div id="content-qualitative" class="tab-content hidden p-4">
+                    <div class="mb-3 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
+                        <strong>定性職責說明：</strong>以下 8 大項<strong>不納入 100 分量化考核</strong>，僅供主管面談、輔導與能力發展參考。
+                    </div>
+                    <div id="qualitativeList" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- AI 規則說明 -->
+                <div id="content-rules" class="tab-content hidden p-4 text-xs text-slate-600 space-y-2 leading-relaxed">
+                    <h3 class="font-bold text-sm text-slate-800">AI 月度統計與計分規則</h3>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong>達成率：</strong>實際值 ÷ 核定目標；完成率＝合規且按期完成數 ÷ 本月應辦數。</li>
+                        <li><strong>子項得分：</strong>配分 × min(達成率或完成率, 100%)，最低 0 分。</li>
+                        <li><strong>狀態定義：</strong>核准無應辦事件或不適用為 <code>N/A</code>；未核定目標、缺資料或爭議標「<code>待確認</code>」，不視為 0 分。</li>
+                        <li><strong>核定總分：</strong>適用子項得分合計 ÷ 適用子項配分合計 × 100（四捨五入至小數一位）。</li>
+                        <li><strong>共享結果原則：</strong>雙店長、三主任的門店共享 KPI（如 01a–e 共 10 分）以同一門店報表統計一次，個人專責項目各自獨立計算。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 後台：17 職務與權限管理中心 ================= -->
+        <div id="backendView" class="hidden flex-col gap-3 no-print">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800">後台管理中心－17 大職務架構與權限設定</h2>
+                    <p class="text-xs text-slate-500">管理員可切換 17 個完整職務、編輯考核配分與目標、匯出/匯入 JSON 備份。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">匯出 JSON 備份</button>
+                    <label class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer">
+                        匯入 JSON 還原
+                        <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                    <button onclick="resetToDefaults()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium">重設預設值</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-slate-100 px-3.5 py-2.5 border-b border-slate-200 font-bold text-xs text-slate-700 flex justify-between items-center">
+                        <span>全集團 17 大不重複職務清單</span>
+                        <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-[10px]">共 17 職</span>
+                    </div>
+                    <div id="jobTemplatesList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
+                </div>
+
+                <div class="lg:col-span-8 flex flex-col gap-3">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-slate-800" id="adminEditJobTitle"></span>
+                                <span id="adminWeightCheck" class="ml-2 px-2 py-0.5 rounded text-[11px] font-bold"></span>
+                            </div>
+                            <button onclick="addKpiSubItem()" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">+ 新增子項</button>
+                        </div>
+                        <div class="overflow-x-auto max-h-[420px]">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                                    <tr>
+                                        <th class="p-2 w-16">代碼</th>
+                                        <th class="p-2 w-32">主項目</th>
+                                        <th class="p-2">子項名稱</th>
+                                        <th class="p-2 w-16 text-right">配分</th>
+                                        <th class="p-2 w-20 text-right">預設目標</th>
+                                        <th class="p-2 w-14 text-center">單位</th>
+                                        <th class="p-2 w-10 text-center">刪</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminKpiEditorBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none"></div>
+
+    <script>
+        // ============================================================
+        // 17 大不重複職務完整資料庫（已剔除重複之管理店長_2、總監_2）
+        // ============================================================
+        const DEFAULT_TEMPLATES = [
+            // --- 管理與督導層 (4) ---
+            {
+                id: 'J01', category: '管理與督導層', title: '總監',
+                kpis: [
+                    { id: '01a', parent: '01 跨店營收及營運改善', name: '轄區營收達成率', weight: 10, actual: 180, target: 200, unit: '萬', status: 'scoreable', evidence: 'POS-001' },
+                    { id: '01b', parent: '01 跨店營收及營運改善', name: '門店改善追蹤完成率', weight: 3, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '01c', parent: '01 跨店營收及營運改善', name: '報表/計畫/會議準時完成率', weight: 2, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 轄區平均客單價提升', name: '客單價達成率', weight: 4, actual: 1180, target: 1200, unit: '元', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 筋武捫營收占比', name: '筋武捫占比達成率', weight: 3, actual: 18, target: 20, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 商品銷售業績占比', name: '商品營收占比達成率', weight: 3, actual: 8, target: 10, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 員工編制與人才招募', name: '員工有效增補達成率', weight: 3, actual: 2, target: 2, unit: '人', status: 'scoreable', evidence: '' },
+                    { id: '05b', parent: '05 員工編制與人才招募', name: '編制調度異動督導率', weight: 2, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 師傅編制及招募管理', name: '師傅有效增補達成率', weight: 3, actual: 1, target: 2, unit: '人', status: 'scoreable', evidence: '' },
+                    { id: '06b', parent: '06 師傅編制及招募管理', name: '師傅編制調度覆核率', weight: 2, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 訪談關懷及改善輔導', name: '月度訪談及改善追蹤率', weight: 5, actual: 8, target: 8, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 新人領航與組織學習', name: '新人領航與90天追蹤率', weight: 3, actual: 3, target: 3, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08b', parent: '08 新人領航與組織學習', name: '讀書會/LINE交流完成率', weight: 2, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 筋武捫招生與掛牌', name: '有效新增報名達成率', weight: 3, actual: 2, target: 3, unit: '人', status: 'scoreable', evidence: '' },
+                    { id: '09b', parent: '09 筋武捫招生與掛牌', name: '合格新增掛牌達成率', weight: 3, actual: 2, target: 2, unit: '人', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 協會培訓招生及媒合', name: '協會有效招生達成率', weight: 2, actual: 2, target: 2, unit: '人', status: 'scoreable', evidence: '' },
+                    { id: '10b', parent: '10 協會培訓招生及媒合', name: '培訓結訓媒合追蹤率', weight: 2, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 差勤/加班/人事成本', name: '差勤排班震旦雲覆核率', weight: 4, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11b', parent: '11 差勤/加班/人事成本', name: '加班時數必要性查核率', weight: 3, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11c', parent: '11 差勤/加班/人事成本', name: '人事成本檢討改善率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 跨店巡檢與督導回報', name: '巡店檢查與回報完成率', weight: 4, actual: 7, target: 8, unit: '次', status: 'scoreable', evidence: 'VIS-001' },
+                    { id: '13a', parent: '13 公安消防/設備/能源', name: '公安消防設備追蹤率', weight: 4, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13b', parent: '13 公安消防/設備/能源', name: '能源耗損檢討追蹤率', weight: 2, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 重大客訴及人員爭議', name: '重大案件通報處理率', weight: 3, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '14b', parent: '14 重大客訴及人員爭議', name: '改善回覆結案追蹤率', weight: 2, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '15a', parent: '15 進銷存/複盤/採購', name: '月底盤點複盤查核率', weight: 4, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15b', parent: '15 進銷存/複盤/採購', name: '負數耗損異常改善率', weight: 3, actual: 2, target: 2, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15c', parent: '15 進銷存/複盤/採購', name: '叫貨/貨款/票券交件率', weight: 3, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 財務/款項/公積金', name: '週對帳/半月帳匯存率', weight: 4, actual: '', target: 8, unit: '件', status: 'pending', evidence: '補件中' },
+                    { id: '16b', parent: '16 財務/款項/公積金', name: '款項/借支/獎金準時率', weight: 3, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16c', parent: '16 財務/款項/公積金', name: '支出/公積金登錄對帳率', weight: 3, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J02', category: '管理與督導層', title: '管理店長（晚班）',
+                kpis: [
+                    { id: '01a', parent: '01 12生肖KPI及目標', name: '共享月淨營收達成率', weight: 5, actual: 90, target: 100, unit: '萬', status: 'scoreable', evidence: '共享' },
+                    { id: '01b', parent: '01 12生肖KPI及目標', name: '共享客單/筋武捫/商品/會員', weight: 5, actual: 95, target: 100, unit: '%', status: 'scoreable', evidence: '共享' },
+                    { id: '01c', parent: '01 12生肖KPI及目標', name: '個人KPI查核與改善完成率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 師傅員工訪談輔導', name: '指定訪談完成率', weight: 4, actual: 9, target: 10, unit: '人', status: 'scoreable', evidence: '' },
+                    { id: '02b', parent: '02 師傅員工訪談輔導', name: '個人改善追蹤完成率', weight: 2, actual: 2, target: 2, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 客訴處理與改善', name: '通報處置與結案追蹤率', weight: 6, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '04a', parent: '04 慶生聚餐及活動管理', name: '個人活動分工完成率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 公告佈達與問題回報', name: '公告佈達及回報準時率', weight: 4, actual: 4, target: 4, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 數據報表與營運回報', name: '管理欄報表準確準時率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 招募與報到手續', name: '招募編制/報到交件完成率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 離職/建檔/保險', name: '離職異動與保險核對率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 師傅排假及出勤管理', name: '排假覆核與臨請調度率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 員工假表排班及差勤', name: '排班假表與震旦雲確認率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 領航制度與90天留任', name: '帶訓覆核與90天關懷率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 筋武捫招生與掛牌', name: '新增報名與掛牌達成率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 12星座派發及行銷', name: '派發/粉專/評論回覆率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 硬體/消防/報修', name: '消防巡檢與報修追蹤率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 服務品質及食材庫存', name: '服務巡檢與食材驗收率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 訓練/會議/主管督導', name: '訓練覆核與會議交辦率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J03', category: '管理與督導層', title: '帳務店長（早班）',
+                kpis: [
+                    { id: '01a', parent: '01 12生肖KPI及目標', name: '共享月淨營收/客單/占比/會員', weight: 10, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '共享' },
+                    { id: '01b', parent: '01 12生肖KPI及目標', name: '個人KPI查核與改善完成率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 師傅員工訪談輔導', name: '訪談與改善追蹤完成率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 客訴處理與改善', name: '交易退款核對與結案率', weight: 6, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '04a', parent: '04 慶生聚餐及活動管理', name: '活動預算經費覆核率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 公告佈達與問題回報', name: '早班公告佈達準時率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 數據報表與營運回報', name: '財務欄報表準確準時率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 每日對帳與現金入庫', name: '日結對帳與差異處理率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 半月帳與資金管理', name: '半月帳結報匯存與零用金覆核', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 支出表與廠商貨款', name: '支出表憑證與貨款單交件率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 師傅款項與員工薪資', name: '師傅款項/借支/薪資準時率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 回券欠券及進銷存帳', name: '票券與進銷存盤點差異結報率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 福利金與公積金', name: '福利金申請與公積金對帳率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 員工餐費管理', name: '餐費核算與簽收準時率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 團購及外送對帳請款', name: '團購外送對帳請款完成率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 筋膜統計與業績獎項', name: '筋膜月統計及獎項結報率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 損益成本與耗損分析', name: '成本損益與異常檢討率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J04', category: '管理與督導層', title: '休閒店長（單店長版）',
+                kpis: [
+                    { id: '01a', parent: '01 門店業績及活動', name: '月營收達成率', weight: 12, actual: 90, target: 100, unit: '萬', status: 'scoreable', evidence: '' },
+                    { id: '01b', parent: '01 門店業績及活動', name: '活動成果覆核完成率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 平均客單價提升', name: '客單價達成率', weight: 4, actual: 100, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 筋武捫營收占比', name: '占比達成率', weight: 3, actual: 100, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 商品銷售業績占比', name: '占比達成率', weight: 3, actual: 100, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 筋武捫招生與掛牌', name: '報名與掛牌達成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 會員新增人數管理', name: '有效會員新增達成率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 評論增加與回覆改善', name: '評論達成率與回覆追蹤率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 粉專發文及互動管理', name: '發文及成效覆核完成率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 人力招募編制與差勤', name: '編制/班表/震旦雲/人事手續', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 員工及師傅訪談輔導', name: '訪談與改善追蹤完成率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 領航制度及90天留任', name: '領航及90天追蹤覆核率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 服務品質與客訴處理', name: '品質查核與客訴結案追蹤率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 公安消防設備與能源', name: '消防檢查與能源檢討完成率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 進銷存與食材品質', name: '進銷存盤點與食材驗收率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 財務對帳與費用控管', name: '日結/半月帳/款項/請款率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 營運報表會議及學習', name: '報表會議與學習分享完成率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            // --- 主任層 (4) ---
+            {
+                id: 'J05', category: '主任層', title: '行銷主任（早班）',
+                kpis: [
+                    { id: '01a', parent: '01 門店KPI與營運改善', name: '共享門店成果(營收/客單/占比/會員)', weight: 10, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '共享' },
+                    { id: '01b', parent: '01 門店KPI與營運改善', name: '本人營運改善任務完成率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 差勤與交接調度', name: '出勤/交接/異常通報率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 客訴處理與改善', name: '通報與改善追蹤完成率', weight: 5, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '04a', parent: '04 領航與90天留任', name: '帶訓與90天追蹤紀錄率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 行政會議與訓練', name: '交辦/會議/訓練分享率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 當班服務支援與公告', name: '現場支援與公告回報率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 每月發文主題與規劃', name: '排程核定與素材準備率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 粉絲團發文與維護', name: '發文準時與資訊覆核率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 粉絲團訊息留言回覆', name: '私訊留言按期回覆交接率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 在地社團經營', name: '社團發布互動與成效紀錄率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 異業結盟與特約', name: '拜訪開發與提案追蹤率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 店內活動及推廣執行', name: '活動宣導與成果結報率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 會員資料與師傅問卷', name: '資料建檔與問卷交件率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 評論推廣及統計回報', name: '評論統計與一般回覆率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 人力銀行名單開發', name: '有效名單聯繫與交接率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 行銷數據與改善分析', name: '行銷月報與改善任務率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J06', category: '主任層', title: '倉管主任（晚班）',
+                kpis: [
+                    { id: '01a', parent: '01 門店KPI與營運改善', name: '共享成果(10)＋本人改善(5)', weight: 15, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '共享' },
+                    { id: '02a', parent: '02 差勤與交接調度', name: '出勤/交接/異常通報率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 客訴處理與改善', name: '通報與改善追蹤完成率', weight: 5, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '04a', parent: '04 領航與90天留任', name: '帶訓與90天追蹤紀錄率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 行政會議與訓練', name: '交辦/會議/訓練分享率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 當班服務支援與公告', name: '現場支援與公告回報率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 定期週盤點', name: '週一四盤點準時與完整率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 每月全品項總盤點', name: '月盤點與差異報表準時率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 廠商叫貨及貨單交件', name: '叫貨準時與貨單交件率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 雞湯及票券盤點', name: '雞湯與票券專項盤點率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 貨品控管及倉庫整理', name: '效期禮盒核對與倉庫整理率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 貨品耗損與調撥', name: '耗損通報與調撥追蹤率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 食材進貨與品質驗收', name: '到貨驗收與每日品質確認率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 零用金及票券補充', name: '零用金與票券異動核對率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 師傅扣項資料整理', name: '扣項資料準確準時交件率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 人力銀行名單開發', name: '名單聯繫與交接完成率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J07', category: '主任層', title: '工務／公務主任（大夜班）',
+                kpis: [
+                    { id: '01a', parent: '01 門店KPI與營運改善', name: '共享成果(10)＋本人改善(5)', weight: 15, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '共享' },
+                    { id: '02a', parent: '02 差勤與交接調度', name: '出勤/交接/異常通報率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 客訴處理與改善', name: '通報與改善追蹤完成率', weight: 5, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '04a', parent: '04 領航與90天留任', name: '帶訓與90天追蹤紀錄率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 行政會議與訓練', name: '交辦/會議/訓練分享率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 當班服務支援與公告', name: '現場支援與公告回報率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 全館環境檢查', name: '環境巡查與缺失通報率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 全館清潔表覆核', name: '清潔表覆核與改善複查率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 全館硬體及設備巡檢', name: '設備巡檢與異常通報率', weight: 8, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 全館維修表管理', name: '建檔完整與按期更新率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 報修及廠商聯繫', name: '送件準時與廠商聯繫率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 維修進度及逾期追蹤', name: '進度追蹤與延遲通報率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 廚房爐火及安全巡視', name: '爐火安全與危害應變率', weight: 6, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '14a', parent: '14 維修完成驗收與結案', name: '驗收確認與結案交接率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 水電及設施異常追蹤', name: '耗用檢核與節能改善率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 中繼站及後場安全整備', name: '整備核對與班末交接率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J08', category: '主任層', title: '休閒主任（單主任版）',
+                kpis: [
+                    { id: '01a', parent: '01 門店業績目標達成', name: '營收達成率', weight: 12, actual: 90, target: 100, unit: '萬', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 店內活動執行與追蹤', name: '活動追蹤完成率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 平均客單價提升', name: '客單價達成率', weight: 5, actual: 100, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 筋武捫業績占比', name: '占比達成率', weight: 5, actual: 100, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 商品銷售業績占比', name: '占比達成率', weight: 5, actual: 100, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 會員新增及資料建檔', name: '會員新增與建檔完成率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 評論推廣及統計', name: '新增評論與統計回報率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 粉專發文及互動追蹤', name: '發文素材與互動回報率', weight: 5, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 領航制度及90天追蹤', name: '帶訓與90天狀態追蹤率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤紀律及交接調度', name: '出勤/交接/異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '11a', parent: '11 環境清潔與設備巡檢', name: '巡檢與缺失按期追蹤率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '12a', parent: '12 食材品質與廚房安全', name: '食材驗收與爐火確認率', weight: 4, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '13a', parent: '13 客訴處理及改善追蹤', name: '通報與改善追蹤完成率', weight: 4, actual: 0, target: 0, unit: '件', status: 'na', evidence: '無事件' },
+                    { id: '14a', parent: '14 庫存備品與櫃檯帳務', name: '盤點/叫貨/零用金核對率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '15a', parent: '15 行政報表與會議紀錄', name: '行政交件與會議出席率', weight: 7, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '16a', parent: '16 專業訓練及讀書會', name: '訓練與讀書會分享率', weight: 3, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            // --- 櫃檯人員 (3) ---
+            {
+                id: 'J09', category: '櫃檯人員', title: '早班櫃檯',
+                kpis: [
+                    { id: '01a', parent: '01 接待登錄與結帳正確', name: '服務登錄與結帳正確率', weight: 10, actual: 96, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 電話接聽與回覆', name: '來電處理與轉報完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 預約拉排與師傅到班', name: '預約/提醒/拉排合規率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 開班盤點與班別交接', name: '08:00盤點與17:00交接合規率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 環境清潔與備品管理', name: '09:00/11:00/17:00清潔備品', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 周邊商品銷售推廣', name: '個人商品淨銷售與推廣率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 會員與活動推廣', name: '合規邀請與活動回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及新人領航', name: '訓練完成與新人輔導率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 群組回應與交辦事項', name: '群組回覆與11:00養生影片上傳', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J10', category: '櫃檯人員', title: '中班櫃檯',
+                kpis: [
+                    { id: '01a', parent: '01 接待登錄與結帳正確', name: '服務登錄與結帳正確率', weight: 10, actual: 96, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 電話接聽與回覆', name: '來電處理與轉報完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 預約確認與拉排調度', name: '15:00拉排手確認與調度率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 班別交接與尖峰支援', name: '早晚銜接與尖峰支援到位率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 環境清潔與備品管理', name: '14:00戶外/15:00備品與茶點', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 周邊商品銷售推廣', name: '個人商品淨銷售與推廣率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 會員與活動推廣', name: '合規邀請與活動回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及新人領航', name: '訓練完成與新人輔導率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 群組回應與交辦事項', name: '群組回覆與交辦任務完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J11', category: '櫃檯人員', title: '晚班櫃檯',
+                kpis: [
+                    { id: '01a', parent: '01 接待登錄與結帳正確', name: '服務登錄與結帳正確率', weight: 10, actual: 96, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 電話接聽與回覆', name: '來電處理與轉報完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 預約拉排與師傅到班', name: '17:00核對預約與師傅提醒', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 盤點/日結與交接', name: '17:00/02:00盤點與00:00日結', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 環境清潔與備品管理', name: '17:00/23:00 A/B區與備品', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 周邊商品銷售推廣', name: '個人商品淨銷售與推廣率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 會員與活動推廣', name: '合規邀請與活動回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及新人領航', name: '訓練完成與新人輔導率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 群組回應與交辦事項', name: '17:00登錄365與影片上傳', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            // --- 外場人員 (3) ---
+            {
+                id: 'J12', category: '外場人員', title: '早班外場',
+                kpis: [
+                    { id: '01a', parent: '01 接待引導與服務流程', name: '引導正確與流程合格率', weight: 10, actual: 95, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 顧客需求協助與異常', name: '需求處理與異常回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 環境清潔與衛生', name: '09:00清潔與11:00茶水間', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 茶水足湯及備品補充', name: '鞋板/茶點/足湯包補足率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 班別交接與團隊支援', name: '08:00大夜與17:00晚班交接', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 周邊商品銷售推廣', name: '商品淨銷售與推廣反饋率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 粉專與會員推廣', name: '合規邀請與活動回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及新人領航', name: '訓練完成與新人輔導率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 群組回應與交辦事項', name: '群組回覆與11:00影片播放', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J13', category: '外場人員', title: '中班外場',
+                kpis: [
+                    { id: '01a', parent: '01 接待引導與服務流程', name: '引導正確與流程合格率', weight: 10, actual: 95, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 顧客需求協助與異常', name: '需求處理與異常回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 環境清潔與衛生', name: '14:00戶外與15:00畫框鏡子', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 茶水足湯及備品補充', name: '15:00備品與茶點巡查補給', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 班別交接與團隊支援', name: '交接與下午晚間尖峰支援', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 周邊商品銷售推廣', name: '商品淨銷售與推廣反饋率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 粉專與會員推廣', name: '合規邀請與活動回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及新人領航', name: '訓練完成與新人輔導率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 群組回應與交辦事項', name: '群組回覆與交辦任務完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J14', category: '外場人員', title: '晚班外場',
+                kpis: [
+                    { id: '01a', parent: '01 接待引導與服務流程', name: '引導正確與流程合格率', weight: 10, actual: 95, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 顧客需求協助與異常', name: '需求處理與異常回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 環境清潔與衛生', name: '17:00與23:00 A/B區清潔', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 茶水足湯及備品補充', name: '備品補足與茶點存量檢查', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 班別交接與團隊支援', name: '17:00早班與23:00大夜交接', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 周邊商品銷售推廣', name: '商品淨銷售與推廣反饋率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 粉專與會員推廣', name: '合規邀請與活動回報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及新人領航', name: '訓練完成與新人輔導率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 群組回應與交辦事項', name: '17:00養生影片與365登錄', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            // --- 後場／毛巾部人員 (3) ---
+            {
+                id: 'J15', category: '後場人員', title: '早班後場',
+                kpis: [
+                    { id: '01a', parent: '01 包廂公區清潔維護', name: '13:00前全館清掃與垃圾', weight: 10, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 廁所衛浴清潔維護', name: '每小時巡查與13:00前衛浴', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 毛巾備品清潔洗滌', name: '分類洗滌與成品驗收合格率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 毛巾備品供應補充', name: '開班蒸箱確認與急需補給', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 公共器材設備維護', name: '開班設備點檢與異常報修', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 烘衣機棉絮清理維護', name: '使用前後棉絮點檢清理率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 養生茶與龜苓膏製作', name: '煮茶補茶與批次衛生標示', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及操作精進', name: '訓練完成與演練驗收率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 團隊協助與班別交接', name: '與小中班互代與交接完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J16', category: '後場人員', title: '中班後場',
+                kpis: [
+                    { id: '01a', parent: '01 包廂公區清潔維護', name: '公區清潔與15:45垃圾打包', weight: 10, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 廁所衛浴清潔維護', name: '每小時衛浴巡查合規率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 毛巾備品清潔洗滌', name: '分類洗滌與成品驗收合格率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 毛巾備品供應補充', name: '備品巡查補給與缺料處理', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 公共器材設備維護', name: '設備清潔巡檢與異常報修', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 烘衣機棉絮清理維護', name: '使用前後棉絮點檢清理率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 養生茶與龜苓膏製作', name: '13:30盤點製作主責與標示', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及操作精進', name: '訓練完成與演練驗收率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 團隊協助與班別交接', name: '早晚交接與急需支援完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            },
+            {
+                id: 'J17', category: '後場人員', title: '小夜與大夜班後場',
+                kpis: [
+                    { id: '01a', parent: '01 包廂公區清潔維護', name: '油汙床包巡查與公區清潔', weight: 10, actual: 90, target: 100, unit: '%', status: 'scoreable', evidence: '' },
+                    { id: '02a', parent: '02 廁所衛浴清潔維護', name: '每小時衛浴巡查與下班清倒', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '03a', parent: '03 毛巾備品清潔洗滌', name: '夜間洗滌烘乾與成品驗收', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '04a', parent: '04 毛巾備品供應補充', name: '次日備品補足與不織布裁剪', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '05a', parent: '05 公共器材設備維護', name: '洗衣機濾網/循環扇/蒸箱維護', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '06a', parent: '06 烘衣機棉絮清理維護', name: '使用前後棉絮點檢清理率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '07a', parent: '07 養生茶與龜苓膏製作', name: '煮茶補茶與批次衛生標示', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '08a', parent: '08 職能學習及操作精進', name: '訓練完成與演練驗收率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '09a', parent: '09 團隊協助與班別交接', name: '大夜雙班互代與交接完成率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' },
+                    { id: '10a', parent: '10 差勤與當班工作配合', name: '準時出勤與異常通報率', weight: 10, actual: 1, target: 1, unit: '件', status: 'scoreable', evidence: '' }
+                ]
+            }
+        ];
+
+        const DEFAULT_QUALITATIVE = [
+            { id: 'Q1', title: '經營策略與判斷力', desc: '掌握問題及差異，合理判斷優先順序並依授權處置與回報。', record: '' },
+            { id: 'Q2', title: '領導統御與培育傳承', desc: '分派權責並覆核執行，透過實務指導培養同仁與接班能力。', record: '' },
+            { id: 'Q3', title: '團隊關懷與溝通協調', desc: '主動關心同仁與師傅需求，尊重差異並理性協調跨班摩擦。', record: '' },
+            { id: 'Q4', title: '異常應變與客訴處理', desc: '面對突發事件與客訴冷靜處置，不逾越授權，轉化為制度改善。', record: '' },
+            { id: 'Q5', title: '品牌維護與對外關係', desc: '維持服務與品牌形象，推廣會員與自願評論，誠信履約。', record: '' },
+            { id: 'Q6', title: '專業職能與學習文化', desc: '熟悉 SOP、商品與療程知識，參與訓練、讀書會及群組分享。', record: '' },
+            { id: 'Q7', title: '團隊凝聚與責任意識', desc: '主動補位支援、維持團隊士氣，誠實回報差異不隱匿缺失。', record: '' },
+            { id: 'Q8', title: '權限管理與資訊保密', desc: '依核定權限使用系統與資料，保護顧客、師傅與員工隱私。', record: '' }
+        ];
+
+        const STORAGE_KEY = 'swzd_ai_kpi_17jobs_v2';
+        let state = {
+            currentUserRole: 'staff', // 'staff' | 'supervisor' | 'admin'
+            appMode: 'frontend',      // 'frontend' | 'backend'
+            activeJobIndex: 0,
+            finalized: false,
+            evalMonth: '2026-12',
+            evalRegion: '中區直營轄區',
+            templates: [],
+            qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE))
+        };
+
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try { state = { ...state, ...JSON.parse(saved) }; }
+                catch (e) { state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); }
+            } else {
+                state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2200);
+        }
+
+        function calcSubItem(item) {
+            if (item.status === 'na') return { rate: null, score: null };
+            if (item.status === 'pending' || item.actual === '' || item.target === '' || Number(item.target) <= 0) {
+                return { rate: null, score: null };
+            }
+            const rawRate = Number(item.actual) / Number(item.target);
+            const score = Number(item.weight) * Math.max(0, Math.min(rawRate, 1));
+            return { rate: rawRate * 100, score };
+        }
+
+        function calculateSummary() {
+            const kpis = state.templates[state.activeJobIndex].kpis;
+            let earned = 0, applicable = 0, pending = 0, na = 0;
+            kpis.forEach(item => {
+                if (item.status === 'na') na++;
+                else if (item.status === 'pending' || item.actual === '' || item.target === '' || Number(item.target) <= 0) pending++;
+                else {
+                    const { score } = calcSubItem(item);
+                    applicable += Number(item.weight);
+                    earned += score;
+                }
+            });
+            const finalScore = applicable > 0 ? Math.round((earned / applicable) * 1000) / 10 : 0;
+            return { earned, applicable, pending, na, finalScore };
+        }
+
+        function renderAll() {
+            renderHeaderControls();
+            if (state.appMode === 'frontend') {
+                document.getElementById('frontendView').classList.remove('hidden');
+                document.getElementById('backendView').classList.add('hidden');
+                renderDashboard();
+                renderKpiTable();
+                renderQualitative();
+            } else {
+                document.getElementById('frontendView').classList.add('hidden');
+                document.getElementById('backendView').classList.remove('hidden');
+                renderBackendView();
+            }
+            saveState();
+        }
+
+        function renderHeaderControls() {
+            const sel = document.getElementById('globalRoleTemplateSelect');
+            sel.innerHTML = state.templates.map((t, i) => `<option value="${i}" ${i === state.activeJobIndex ? 'selected' : ''}>${i+1}. ${t.title} (${t.category})</option>`).join('');
+            sel.onchange = (e) => {
+                state.activeJobIndex = Number(e.target.value);
+                renderAll();
+                showToast(`已切換職務：${state.templates[state.activeJobIndex].title}`);
+            };
+
+            ['staff', 'supervisor', 'admin'].forEach(r => {
+                const btn = document.getElementById(`btnRole-${r}`);
+                btn.className = state.currentUserRole === r
+                    ? 'px-2.5 py-1 rounded font-semibold bg-blue-600 text-white shadow-sm'
+                    : 'px-2.5 py-1 rounded font-medium text-slate-300 hover:text-white';
+            });
+
+            const roleMap = {
+                staff: { text: '目前身分：受評者（填寫實際值與證據）', cls: 'bg-blue-100 text-blue-800' },
+                supervisor: { text: '目前身分：審核主管（可調整狀態、目標與定案）', cls: 'bg-indigo-100 text-indigo-800' },
+                admin: { text: '目前身分：系統管理員（完整前後台權限）', cls: 'bg-slate-800 text-white' }
+            };
+            const badge = document.getElementById('roleBadge');
+            badge.textContent = roleMap[state.currentUserRole].text;
+            badge.className = `px-2.5 py-1 rounded-full font-semibold ${roleMap[state.currentUserRole].cls}`;
+
+            const btnFin = document.getElementById('btnFinalize');
+            if (state.currentUserRole !== 'staff') {
+                btnFin.classList.remove('hidden');
+                btnFin.textContent = state.finalized ? '解除定案' : '核定最終總分';
+            } else {
+                btnFin.classList.add('hidden');
+            }
+
+            document.getElementById('modeBtnText').textContent = state.appMode === 'frontend' ? '後台管理' : '返回評量前台';
+        }
+
+        function renderDashboard() {
+            const job = state.templates[state.activeJobIndex];
+            const s = calculateSummary();
+            document.getElementById('dashTotalScore').textContent = s.finalScore.toFixed(1);
+            document.getElementById('dashScoreFormula').textContent = `適用得分 ${s.earned.toFixed(1)} ÷ 適用配分 ${s.applicable} × 100`;
+            document.getElementById('dashApplicableWeight').textContent = s.applicable;
+            document.getElementById('dashPendingCount').textContent = s.pending;
+            document.getElementById('dashNACount').textContent = s.na;
+            document.getElementById('dashJobTitleLabel').textContent = `${job.title} 達成進度`;
+
+            document.getElementById('printHeaderScore').textContent = s.finalScore.toFixed(1);
+            document.getElementById('printHeaderMeta').textContent = `考核月份：${state.evalMonth} ｜ 門店/轄區：${state.evalRegion} ｜ 職務：${job.title}`;
+
+            const fBadge = document.getElementById('finalStatusBadge');
+            if (state.finalized) { fBadge.textContent = '已定案'; fBadge.className = 'px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800'; }
+            else if (s.pending > 0) { fBadge.textContent = '暫算（含待確認）'; fBadge.className = 'px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800'; }
+            else { fBadge.textContent = '試算完成（待定案）'; fBadge.className = 'px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800'; }
+
+            const pct = s.applicable > 0 ? Math.min(100, Math.round((s.earned / s.applicable) * 100)) : 0;
+            document.getElementById('sectionProgressBars').innerHTML = `
+                <div>
+                    <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-600 font-medium">目前總達成率</span>
+                        <span class="tabular-nums font-bold text-blue-700">${pct}% (${s.earned.toFixed(1)} / ${s.applicable})</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderKpiTable() {
+            const kpis = state.templates[state.activeJobIndex].kpis;
+            const canEditTarget = state.currentUserRole !== 'staff' && !state.finalized;
+            const canEditActual = !state.finalized;
+            const canEditStatus = state.currentUserRole !== 'staff' && !state.finalized;
+
+            const statusColors = {
+                scoreable: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                na: 'bg-slate-100 text-slate-600 border-slate-300',
+                pending: 'bg-amber-50 text-amber-700 border-amber-300'
+            };
+
+            document.getElementById('kpiTableBody').innerHTML = kpis.map((item, idx) => {
+                const { rate, score } = calcSubItem(item);
+                return `
+                    <tr class="hover:bg-blue-50/30">
+                        <td class="py-2 px-3 font-mono font-bold text-slate-600">${item.id}</td>
+                        <td class="py-2 px-2">
+                            <div class="font-semibold text-slate-800">${item.name}</div>
+                            <div class="text-[10px] text-slate-400">${item.parent}</div>
+                        </td>
+                        <td class="py-2 px-2 text-right font-bold tabular-nums">${item.weight}</td>
+                        <td class="py-2 px-2">
+                            <div class="flex items-center gap-1">
+                                <input type="number" step="any" value="${item.actual}" ${canEditActual ? '' : 'disabled'}
+                                    onchange="updateKpiField(${idx}, 'actual', this.value)"
+                                    class="w-full border border-slate-300 rounded px-1.5 py-1 text-right tabular-nums disabled:bg-slate-100">
+                                <span class="text-[10px] text-slate-400 w-5 shrink-0">${item.unit}</span>
+                            </div>
+                        </td>
+                        <td class="py-2 px-2">
+                            <div class="flex items-center gap-1">
+                                <input type="number" step="any" value="${item.target}" ${canEditTarget ? '' : 'disabled'}
+                                    onchange="updateKpiField(${idx}, 'target', this.value)"
+                                    class="w-full border border-slate-300 rounded px-1.5 py-1 text-right tabular-nums disabled:bg-slate-100">
+                                <span class="text-[10px] text-slate-400 w-5 shrink-0">${item.unit}</span>
+                            </div>
+                        </td>
+                        <td class="py-2 px-2 text-right tabular-nums font-medium ${rate !== null && rate < 80 ? 'text-rose-600' : 'text-slate-700'}">
+                            ${rate !== null ? rate.toFixed(1) + '%' : (item.status === 'na' ? 'N/A' : '待確認')}
+                        </td>
+                        <td class="py-2 px-2 text-right tabular-nums font-bold text-blue-700">
+                            ${score !== null ? score.toFixed(1) : (item.status === 'na' ? 'N/A' : '-')}
+                        </td>
+                        <td class="py-2 px-2">
+                            <select ${canEditStatus ? '' : 'disabled'} onchange="updateKpiField(${idx}, 'status', this.value)"
+                                class="w-full border rounded px-1.5 py-1 text-[11px] font-semibold ${statusColors[item.status]}">
+                                <option value="scoreable" ${item.status === 'scoreable' ? 'selected' : ''}>可計分</option>
+                                <option value="na" ${item.status === 'na' ? 'selected' : ''}>N/A</option>
+                                <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>待確認</option>
+                            </select>
+                        </td>
+                        <td class="py-2 px-3">
+                            <input type="text" value="${item.evidence}" ${canEditActual ? '' : 'disabled'}
+                                onchange="updateKpiField(${idx}, 'evidence', this.value)"
+                                placeholder="例如 POS-001"
+                                class="w-full border border-slate-200 rounded px-2 py-1 text-[11px]">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderQualitative() {
+            const canEdit = state.currentUserRole !== 'staff' && !state.finalized;
+            document.getElementById('qualitativeList').innerHTML = state.qualitative.map((q, idx) => `
+                <div class="border border-slate-200 rounded-xl p-3 bg-white flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-xs text-slate-800">${q.id}. ${q.title}</span>
+                        <span class="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-500 rounded">不計量化分</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">${q.desc}</p>
+                    <textarea rows="2" ${canEdit ? '' : 'disabled'} onchange="state.qualitative[${idx}].record=this.value; saveState();"
+                        placeholder="${canEdit ? '紀錄：具體事件 / 行為 / 影響 / 改善約定' : '僅主管與管理員可填寫'}"
+                        class="w-full border border-slate-200 rounded-lg p-2 text-xs disabled:bg-slate-50">${q.record}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function renderBackendView() {
+            document.getElementById('jobTemplatesList').innerHTML = state.templates.map((t, idx) => {
+                const totalW = t.kpis.reduce((sum, k) => sum + Number(k.weight || 0), 0);
+                const isActive = idx === state.activeJobIndex;
+                return `
+                    <button onclick="state.activeJobIndex=${idx}; renderAll();"
+                        class="w-full text-left px-3.5 py-2.5 flex items-center justify-between ${isActive ? 'bg-blue-50 border-l-4 border-blue-600' : 'hover:bg-slate-50'}">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold ${isActive ? 'text-blue-700' : 'text-slate-800'}">${idx+1}. ${t.title}</div>
+                            <div class="text-[10px] text-slate-400">${t.category} ｜ ${t.kpis.length} 個子項</div>
+                        </div>
+                        <span class="text-[10px] font-bold tabular-nums px-2 py-0.5 rounded ${totalW === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${totalW}分</span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeJob = state.templates[state.activeJobIndex];
+            const totalW = activeJob.kpis.reduce((sum, k) => sum + Number(k.weight || 0), 0);
+            document.getElementById('adminEditJobTitle').textContent = `編輯中：${activeJob.title}`;
+            const wBadge = document.getElementById('adminWeightCheck');
+            wBadge.textContent = `總配分：${totalW} 分 ${totalW === 100 ? '(合規)' : '(需調整至100)'}`;
+            wBadge.className = `ml-2 px-2 py-0.5 rounded text-[11px] font-bold ${totalW === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+
+            document.getElementById('adminKpiEditorBody').innerHTML = activeJob.kpis.map((k, idx) => `
+                <tr>
+                    <td class="p-1.5"><input value="${k.id}" onchange="adminUpdateKpi(${idx},'id',this.value)" class="w-full border rounded px-1.5 py-1 font-mono"></td>
+                    <td class="p-1.5"><input value="${k.parent}" onchange="adminUpdateKpi(${idx},'parent',this.value)" class="w-full border rounded px-1.5 py-1"></td>
+                    <td class="p-1.5"><input value="${k.name}" onchange="adminUpdateKpi(${idx},'name',this.value)" class="w-full border rounded px-1.5 py-1"></td>
+                    <td class="p-1.5"><input type="number" value="${k.weight}" onchange="adminUpdateKpi(${idx},'weight',Number(this.value))" class="w-full border rounded px-1.5 py-1 text-right tabular-nums"></td>
+                    <td class="p-1.5"><input type="number" value="${k.target}" onchange="adminUpdateKpi(${idx},'target',Number(this.value))" class="w-full border rounded px-1.5 py-1 text-right tabular-nums"></td>
+                    <td class="p-1.5"><input value="${k.unit}" onchange="adminUpdateKpi(${idx},'unit',this.value)" class="w-full border rounded px-1.5 py-1 text-center"></td>
+                    <td class="p-1.5 text-center"><button onclick="deleteKpiSubItem(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">✕</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function switchUserRole(role) {
+            state.currentUserRole = role;
+            if (role !== 'admin' && state.appMode === 'backend') state.appMode = 'frontend';
+            renderAll();
+            showToast(`已切換身分為：${role === 'staff' ? '受評者' : role === 'supervisor' ? '審核主管' : '系統管理員'}`);
+        }
+
+        function toggleAppMode() {
+            if (state.appMode === 'frontend') {
+                if (state.currentUserRole !== 'admin') state.currentUserRole = 'admin';
+                state.appMode = 'backend';
+            } else {
+                state.appMode = 'frontend';
+            }
+            renderAll();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+                btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+            });
+            const active = document.getElementById(`tab-${tabId}`);
+            active.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            active.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+        }
+
+        function updateKpiField(idx, field, val) {
+            state.templates[state.activeJobIndex].kpis[idx][field] = val;
+            renderDashboard();
+            renderKpiTable();
+            saveState();
+        }
+
+        function finalizeEvaluation() {
+            state.finalized = !state.finalized;
+            renderAll();
+            showToast(state.finalized ? '已完成核定並鎖定評分！' : '已解除定案狀態。');
+        }
+
+        function adminUpdateKpi(idx, field, val) {
+            state.templates[state.activeJobIndex].kpis[idx][field] = val;
+            renderBackendView();
+            saveState();
+        }
+
+        function addKpiSubItem() {
+            const kpis = state.templates[state.activeJobIndex].kpis;
+            kpis.push({ id: `N-${kpis.length+1}`, parent: '新增項目', name: '新增子項', weight: 5, actual: 0, target: 100, unit: '%', status: 'pending', evidence: '' });
+            renderBackendView();
+            saveState();
+        }
+
+        function deleteKpiSubItem(idx) {
+            state.templates[state.activeJobIndex].kpis.splice(idx, 1);
+            renderBackendView();
+            saveState();
+        }
+
+        function exportCSV() {
+            const job = state.templates[state.activeJobIndex];
+            const header = ['代碼', '主項目', '子項名稱', '配分', '實際值', '目標值', '單位', '達成率(%)', '得分', '狀態', '證據'];
+            const rows = job.kpis.map(k => {
+                const { rate, score } = calcSubItem(k);
+                return [k.id, k.parent, k.name, k.weight, k.actual, k.target, k.unit, rate !== null ? rate.toFixed(1) : '', score !== null ? score.toFixed(1) : '', k.status, k.evidence]
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+            const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `手舞足道_${job.title}_考核表_${state.evalMonth}.csv`;
+            a.click();
+            showToast('CSV 報表已匯出！');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `手舞足道_17職務考核系統備份_${state.evalMonth}.json`;
+            a.click();
+            showToast('JSON 備份檔已下載！');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.templates && Array.isArray(imported.templates)) {
+                        state = imported;
+                        saveState();
+                        renderAll();
+                        showToast('JSON 還原成功！');
+                    }
+                } catch (err) { showToast('JSON 格式錯誤。'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDefaults() {
+            localStorage.removeItem(STORAGE_KEY);
+            state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+            state.qualitative = JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE));
+            state.activeJobIndex = 0;
+            state.finalized = false;
+            renderAll();
+            showToast('已重設為 17 職務預設值！');
+        }
+
+        document.getElementById('evalMonth').addEventListener('change', (e) => { state.evalMonth = e.target.value; saveState(); renderDashboard(); });
+        document.getElementById('evalRegion').addEventListener('input', (e) => { state.evalRegion = e.target.value; saveState(); renderDashboard(); });
+
+        loadState();
+        renderAll();
+    </script>
+</body>
+</html>
