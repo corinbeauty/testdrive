@@ -749,6 +749,11 @@
         let activeIssueTaskIdx = null;
         let draggedStoreName = null;
         let draggedFromGroup = null;
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
         }
 
         function loadState() {
@@ -852,8 +857,6 @@
                 }
             });
             if (tabId === 'groups') renderStoreGroups();
-        }
-            });
         }
 
         function changeJobTemplate(idx) {
