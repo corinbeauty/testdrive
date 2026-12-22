@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>不老松集團－17大職務 AI 智慧考核系統</title>
+    <title>不老松集團－6024 AI 智能考核系統</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@
                 <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-xl mx-auto mb-3 shadow-lg">
                     松
                 </div>
-                <h1 class="text-lg font-bold tracking-wide">不老松集團 AI 智慧考核系統</h1>
+                <h1 class="text-lg font-bold tracking-wide">不老松集團－6024 AI 智能考核系統</h1>
                 <p class="text-xs text-slate-400 mt-1">17 大職務 × 22 間門市 ｜ RBAC 權限管理</p>
             </div>
             <div class="p-6 flex flex-col gap-4">
@@ -85,7 +85,7 @@
                     松
                 </div>
                 <div class="truncate">
-                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">不老松集團－17大職務 AI 智慧考核系統</h1>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide truncate">不老松集團－6024 AI 智能考核系統</h1>
                     <p class="text-[11px] text-slate-400 hidden sm:block truncate" id="headerSubMeta">22 間門市 ｜ 固定任務自動生成 ＋ AI 輔助驗證</p>
                 </div>
             </div>
@@ -225,7 +225,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div>
                             <h3 class="font-bold text-sm text-slate-800">自動排名系統（依考核得分即時排序）</h3>
-                            <p class="text-[11px] text-slate-500">彙整各部門人員考核總分，自動標註前三名並顯示年資與升任日期註記。</p>
+                            <p class="text-[11px] text-slate-500">僅統計在職人員（已離職隱藏者自動排除）。自動計算總年資、升任主管職年資及部門／全體平均分數，供晉升與獎勵參考。</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <select id="rankingDeptFilter" onchange="renderRanking()" class="border border-slate-200 rounded-lg px-2.5 py-1 text-xs bg-white">
@@ -239,8 +239,10 @@
                             <button onclick="exportRankingCsv()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">匯出排名 CSV</button>
                         </div>
                     </div>
+                    <!-- 平均分數統計卡片 -->
+                    <div id="rankingAvgCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse min-w-[680px]">
+                        <table class="w-full text-left border-collapse min-w-[780px]">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold border-b border-slate-200">
                                     <th class="py-2 px-3 w-16 text-center">名次</th>
@@ -248,7 +250,8 @@
                                     <th class="py-2 px-3">姓名</th>
                                     <th class="py-2 px-3">部門</th>
                                     <th class="py-2 px-3">職務</th>
-                                    <th class="py-2 px-3">年資</th>
+                                    <th class="py-2 px-3">總年資</th>
+                                    <th class="py-2 px-3">升任主管職年資</th>
                                     <th class="py-2 px-3">升任註記</th>
                                     <th class="py-2 px-3 text-right">考核分數</th>
                                 </tr>
@@ -324,8 +327,15 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                        <h3 class="font-bold text-sm text-slate-800">員工基本資料與年資管理</h3>
-                        <div class="flex flex-wrap gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800">員工基本資料、年資與平均分數管理</h3>
+                            <p class="text-[11px] text-slate-500">為確保歷史考核與稽核軌跡完整，人員資料禁止硬刪除，僅可執行「離職隱藏」（自動不計入在職人數、排名與平均分數）。</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+                                <input type="checkbox" id="showResignedToggle" onchange="renderRoster()" class="rounded border-slate-300">
+                                <span>顯示已離職隱藏人員</span>
+                            </label>
                             <button onclick="downloadRosterTemplate()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">下載匯入範本 (CSV)</button>
                             <label class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">
                                 匯入 Excel/CSV 名單
@@ -335,8 +345,10 @@
                         </div>
                     </div>
 
+                    <div id="rosterAvgBanner" class="bg-blue-50/70 border border-blue-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-900"></div>
+
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse min-w-[920px]">
+                        <table class="w-full text-left border-collapse min-w-[1040px]">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold border-b border-slate-200">
                                     <th class="py-2 px-2">工號</th>
@@ -346,9 +358,10 @@
                                     <th class="py-2 px-2">到職日</th>
                                     <th class="py-2 px-2 text-center">自動年資</th>
                                     <th class="py-2 px-2">升任日期</th>
+                                    <th class="py-2 px-2 text-center">升任主管職年資</th>
                                     <th class="py-2 px-2">升任註記</th>
                                     <th class="py-2 px-2 w-20 text-center">分數</th>
-                                    <th class="py-2 px-2 w-14 text-center">操作</th>
+                                    <th class="py-2 px-2 w-24 text-center">在職狀態</th>
                                 </tr>
                             </thead>
                             <tbody id="rosterTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -938,13 +951,37 @@
         function renderRanking() {
             const filter = document.getElementById('rankingDeptFilter').value;
             const list = state.roster
-                .filter(r => filter === 'ALL' || r.dept === filter)
+                .filter(r => !r.resigned && (filter === 'ALL' || r.dept === filter))
                 .slice()
                 .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+
+            const scores = list.map(r => Number(r.score || 0));
+            const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+            const max = scores.length > 0 ? Math.max(...scores).toFixed(1) : '0.0';
+            const min = scores.length > 0 ? Math.min(...scores).toFixed(1) : '0.0';
+            document.getElementById('rankingAvgCards').innerHTML = `
+                <div class="border border-blue-200 bg-blue-50/50 rounded-xl p-2.5">
+                    <div class="text-[10px] text-blue-700 font-semibold">目前篩選在職人數</div>
+                    <div class="text-lg font-bold text-blue-900 mt-0.5">${list.length} <span class="text-xs font-normal text-blue-600">人</span></div>
+                </div>
+                <div class="border border-emerald-200 bg-emerald-50/50 rounded-xl p-2.5">
+                    <div class="text-[10px] text-emerald-700 font-semibold">平均考核分數</div>
+                    <div class="text-lg font-bold text-emerald-900 mt-0.5">${avg} <span class="text-xs font-normal text-emerald-600">分</span></div>
+                </div>
+                <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-2.5">
+                    <div class="text-[10px] text-amber-700 font-semibold">最高考核分數</div>
+                    <div class="text-lg font-bold text-amber-900 mt-0.5">${max} <span class="text-xs font-normal text-amber-600">分</span></div>
+                </div>
+                <div class="border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+                    <div class="text-[10px] text-slate-600 font-semibold">最低考核分數</div>
+                    <div class="text-lg font-bold text-slate-800 mt-0.5">${min} <span class="text-xs font-normal text-slate-500">分</span></div>
+                </div>
+            `;
 
             document.getElementById('rankingTableBody').innerHTML = list.map((r, i) => {
                 const rankBadge = i === 0 ? '🥇 1' : i === 1 ? '🥈 2' : i === 2 ? '🥉 3' : `${i + 1}`;
                 const promoText = r.promoteDate ? `${r.promoteDate} (${r.promoteNote || '升任'})` : '-';
+                const promoYears = r.promoteDate ? calcYearsOfService(r.promoteDate) : '-';
                 return `
                 <tr class="hover:bg-slate-50">
                     <td class="py-2 px-3 text-center font-bold">${rankBadge}</td>
@@ -953,6 +990,7 @@
                     <td class="py-2 px-3 text-slate-600">${r.dept}</td>
                     <td class="py-2 px-3 text-slate-700">${r.title}</td>
                     <td class="py-2 px-3 text-slate-600">${calcYearsOfService(r.hireDate)}</td>
+                    <td class="py-2 px-3 text-indigo-700 font-medium">${promoYears}</td>
                     <td class="py-2 px-3 text-[11px] text-slate-500">${promoText}</td>
                     <td class="py-2 px-3 text-right font-bold text-blue-700">${Number(r.score || 0).toFixed(1)}</td>
                 </tr>`;
@@ -986,9 +1024,23 @@
         }
 
         function renderRoster() {
-            // 部門統計
+            const showResigned = document.getElementById('showResignedToggle')?.checked || false;
+            const activeList = state.roster.filter(r => !r.resigned);
+            const activeScores = activeList.map(r => Number(r.score || 0));
+            const activeAvg = activeScores.length > 0 ? (activeScores.reduce((a, b) => a + b, 0) / activeScores.length).toFixed(1) : '0.0';
+            const resignedCount = state.roster.length - activeList.length;
+
+            const banner = document.getElementById('rosterAvgBanner');
+            if (banner) {
+                banner.innerHTML = `
+                    <div><strong>全集團在職統計：</strong>在職 <b>${activeList.length}</b> 人、已離職隱藏 <b>${resignedCount}</b> 人。</div>
+                    <div><strong>在職平均考核分數：</strong><span class="text-sm font-bold text-blue-700">${activeAvg}</span> 分</div>
+                `;
+            }
+
+            // 部門統計（僅計算在職人員）
             const counts = {};
-            state.roster.forEach(r => { counts[r.dept] = (counts[r.dept] || 0) + 1; });
+            activeList.forEach(r => { counts[r.dept] = (counts[r.dept] || 0) + 1; });
             const depts = Object.keys(state.deptTargets);
             document.getElementById('deptStatsGrid').innerHTML = depts.map(d => {
                 const actual = counts[d] || 0;
@@ -1005,9 +1057,12 @@
                 </div>`;
             }).join('');
 
-            // 表格
-            document.getElementById('rosterTableBody').innerHTML = state.roster.map((r, i) => `
-                <tr class="hover:bg-slate-50">
+            // 表格（依是否勾選顯示離職隱藏人員）
+            document.getElementById('rosterTableBody').innerHTML = state.roster.map((r, i) => {
+                if (r.resigned && !showResigned) return '';
+                const promoYears = r.promoteDate ? calcYearsOfService(r.promoteDate) : '-';
+                return `
+                <tr class="hover:bg-slate-50 ${r.resigned ? 'bg-slate-100/80 opacity-60' : ''}">
                     <td class="py-1.5 px-2"><input value="${r.empId}" onchange="updateRoster(${i}, 'empId', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
                     <td class="py-1.5 px-2"><input value="${r.name}" onchange="updateRoster(${i}, 'name', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
                     <td class="py-1.5 px-2">
@@ -1019,11 +1074,38 @@
                     <td class="py-1.5 px-2"><input type="date" value="${r.hireDate}" onchange="updateRoster(${i}, 'hireDate', this.value)" class="border border-slate-200 rounded px-1 py-1 text-[11px]"></td>
                     <td class="py-1.5 px-2 text-center font-semibold text-slate-700 whitespace-nowrap">${calcYearsOfService(r.hireDate)}</td>
                     <td class="py-1.5 px-2"><input type="date" value="${r.promoteDate || ''}" onchange="updateRoster(${i}, 'promoteDate', this.value)" class="border border-slate-200 rounded px-1 py-1 text-[11px]"></td>
+                    <td class="py-1.5 px-2 text-center font-semibold text-indigo-700 whitespace-nowrap">${promoYears}</td>
                     <td class="py-1.5 px-2"><input value="${r.promoteNote || ''}" placeholder="升任註記" onchange="updateRoster(${i}, 'promoteNote', this.value)" class="w-28 border border-slate-200 rounded px-1.5 py-1 text-xs"></td>
                     <td class="py-1.5 px-2 text-center"><input type="number" step="0.1" value="${r.score}" onchange="updateRoster(${i}, 'score', this.value)" class="w-16 text-center border border-slate-200 rounded px-1 py-1 text-xs"></td>
-                    <td class="py-1.5 px-2 text-center"><button onclick="deleteRoster(${i})" class="text-rose-600 hover:underline text-[11px] font-semibold">刪除</button></td>
-                </tr>
-            `).join('');
+                    <td class="py-1.5 px-2 text-center">
+                        <button onclick="toggleResigned(${i})" class="px-2 py-1 rounded text-[11px] font-semibold ${r.resigned ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-200 text-slate-700 hover:bg-amber-100 hover:text-amber-800'}">
+                            ${r.resigned ? '復職顯示' : '離職隱藏'}
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updateRoster(idx, field, val) {
+            state.roster[idx][field] = val;
+            renderRoster();
+            renderRanking();
+            saveState();
+        }
+
+        function addRosterRow() {
+            state.roster.push({ empId: `BL0${state.roster.length + 10}`, name: '新員工', dept: '外場人員', title: '早班外場', hireDate: new Date().toISOString().slice(0, 10), promoteDate: '', promoteNote: '', score: 0, resigned: false });
+            renderRoster();
+            renderRanking();
+            saveState();
+        }
+
+        function toggleResigned(idx) {
+            state.roster[idx].resigned = !state.roster[idx].resigned;
+            renderRoster();
+            renderRanking();
+            saveState();
+            showToast(state.roster[idx].resigned ? `已將 ${state.roster[idx].name} 設為離職隱藏（不計入排名與平均）` : `已將 ${state.roster[idx].name} 恢復為在職顯示`);
         }
 
         function updateRoster(idx, field, val) {
@@ -1059,11 +1141,11 @@
         }
 
         function exportRankingCsv() {
-            const rows = [['工號', '姓名', '部門', '職務', '年資', '升任日期', '升任註記', '考核分數']];
-            state.roster.slice().sort((a, b) => b.score - a.score).forEach(r => {
-                rows.push([r.empId, r.name, r.dept, r.title, calcYearsOfService(r.hireDate), r.promoteDate, r.promoteNote, r.score]);
+            const rows = [['工號', '姓名', '部門', '職務', '總年資', '升任日期', '升任主管職年資', '升任註記', '考核分數']];
+            state.roster.filter(r => !r.resigned).slice().sort((a, b) => b.score - a.score).forEach(r => {
+                rows.push([r.empId, r.name, r.dept, r.title, calcYearsOfService(r.hireDate), r.promoteDate, r.promoteDate ? calcYearsOfService(r.promoteDate) : '-', r.promoteNote, r.score]);
             });
-            downloadCsv(rows, `不老松集團_自動排名_${state.evalMonth}.csv`);
+            downloadCsv(rows, `不老松集團6024_自動排名_${state.evalMonth}.csv`);
         }
 
         function downloadRosterTemplate() {
