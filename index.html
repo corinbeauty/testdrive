@@ -169,7 +169,7 @@
 
                 <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between">
                     <span class="text-xs text-slate-500 font-medium">考核門市 / 轄區</span>
-                    <input type="text" id="evalRegion" onchange="state.evalRegion = this.value; saveState();" class="mt-1.5 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select id="evalRegion" onchange="state.evalRegion = this.value; saveState();" class="mt-1.5 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"></select>
                 </div>
 
                 <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between no-print">
@@ -649,6 +649,33 @@
 
         const DEFAULT_DEPT_TARGETS = { '管理與督導層': 4, '主任層': 4, '櫃檯人員': 3, '外場人員': 3, '後場人員': 3 };
 
+        const STORE_LIST = [
+            '全集團 22 店',
+            '中區直營轄區',
+            '春不茗中港店',
+            '春不茗大里店',
+            '不老松中科店',
+            '不老松中清店',
+            '不老松員林店',
+            '不老松豐原店',
+            '不老松新生店',
+            '不老松延平店',
+            '不老松信義店',
+            '不老松竹北店',
+            '不老松愛河店',
+            '不老松鳳山店',
+            '不老松左營店',
+            '不老松三多林森店',
+            '不老松美術館店',
+            '不老松府前店',
+            '不老松安平店',
+            '不老松沙鹿店',
+            '不老松大直店',
+            '勁桑五權店',
+            '足松太平店',
+            '足松東興店'
+        ];
+
         const DEFAULT_ROSTER = [
             { empId: 'BL002', name: '陳總監', dept: '管理與督導層', title: '總監', hireDate: '2019-03-01', promoteDate: '2023-01-01', promoteNote: '由資深店長升任', score: 92.5 },
             { empId: 'BL003', name: '黃店長', dept: '管理與督導層', title: '帳務店長（早班）', hireDate: '2020-06-15', promoteDate: '2024-02-01', promoteNote: '考核優異升任', score: 95.2 },
@@ -668,7 +695,7 @@
             activeJobIndex: 0,
             finalized: false,
             evalMonth: '2026-12',
-            evalRegion: '中區直營轄區 (22店)',
+            evalRegion: '中區直營轄區',
             templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
             qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE)),
             roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
@@ -721,124 +748,17 @@
             document.getElementById('appMain').classList.remove('hidden');
             document.getElementById('currentUserName').textContent = `${user.name} (${user.empId})`;
             document.getElementById('currentUserRoleBadge').textContent = user.roleLabel;
+            renderStoreSelect();
             document.getElementById('evalRegion').value = user.store;
             renderAll();
             showToast(`歡迎回來，${user.name}！`);
         }
 
-        function quickLogin(empId) {
-            document.getElementById('loginEmpId').value = empId;
-            document.getElementById('loginPassword').value = '1234';
-            handleLogin();
-        }
-
-        function handleLogout() {
-            state.currentUser = null;
-            document.getElementById('loginView').classList.remove('hidden');
-            document.getElementById('appHeader').classList.add('hidden');
-            document.getElementById('appMain').classList.add('hidden');
-            showToast('已安全登出系統。');
-        }
-
-        // ================= 切換模式與分頁 =================
-        function toggleAppMode() {
-            state.appMode = state.appMode === 'frontend' ? 'backend' : 'frontend';
-            document.getElementById('modeBtnText').textContent = state.appMode === 'frontend' ? '後台管理' : '返回前台評量';
-            renderAll();
-        }
-
-        function switchTab(tab) {
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
-                b.classList.add('border-transparent', 'text-slate-500', 'font-medium');
-            });
-            const activeBtn = document.getElementById(`tab-${tab}`);
-            if (activeBtn) {
-                activeBtn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
-                activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
-            }
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-            const content = document.getElementById(`content-${tab}`);
-            if (content) content.classList.remove('hidden');
-        }
-
-        function switchBackendTab(tab) {
-            state.backendTab = tab;
-            ['jobs', 'roster', 'backup'].forEach(t => {
-                const btn = document.getElementById(`btab-${t}`);
-                const c = document.getElementById(`bcontent-${t}`);
-                if (t === tab) {
-                    btn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
-                    btn.classList.remove('border-transparent', 'text-slate-500');
-                    c.classList.remove('hidden');
-                } else {
-                    btn.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
-                    btn.classList.add('border-transparent', 'text-slate-500');
-                    c.classList.add('hidden');
-                }
-            });
-            if (tab === 'roster') renderRoster();
-        }
-
-        function changeJobTemplate(idx) {
-            state.activeJobIndex = Number(idx);
-            state.appMode = 'frontend';
-            document.getElementById('modeBtnText').textContent = '後台管理';
-            renderAll();
-            saveState();
-        }
-
-        // ================= 計分引擎 =================
-        function calcSubItem(k) {
-            if (k.status === 'na') return { rate: null, score: null };
-            if (k.status === 'pending' || k.actual === '' || k.target === '' || Number(k.target) <= 0) {
-                return { rate: null, score: null };
-            }
-            const rawRate = (Number(k.actual) / Number(k.target)) * 100;
-            const cappedRate = Math.max(0, Math.min(rawRate, 100));
-            const score = (Number(k.weight) * cappedRate) / 100;
-            return { rate: rawRate, score };
-        }
-
-        function calcJobTotal(job) {
-            let applicableWeight = 0;
-            let earnedScore = 0;
-            let scoreableCount = 0;
-            let hasPending = false;
-            job.kpis.forEach(k => {
-                if (k.status === 'na') return;
-                if (k.status === 'pending' || k.actual === '' || k.target === '') {
-                    hasPending = true;
-                    return;
-                }
-                const { score } = calcSubItem(k);
-                if (score !== null) {
-                    applicableWeight += Number(k.weight);
-                    earnedScore += score;
-                    scoreableCount++;
-                }
-            });
-            const total = applicableWeight > 0 ? Math.round((earnedScore / applicableWeight) * 1000) / 10 : 0;
-            return { total, applicableWeight, scoreableCount, hasPending };
-        }
-
-        function calcYearsOfService(dateStr) {
-            if (!dateStr) return '-';
-            const start = new Date(dateStr);
-            const now = new Date();
-            if (isNaN(start.getTime())) return '-';
-            let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
-            if (months < 0) return '0 個月';
-            const y = Math.floor(months / 12);
-            const m = months % 12;
-            return y > 0 ? `${y}年${m}個月` : `${m}個月`;
-        }
-
-        // ================= 渲染函式 =================
-        function renderHeaderControls() {
-            const sel = document.getElementById('globalRoleTemplateSelect');
-            sel.innerHTML = state.templates.map((t, i) =>
-                `<option value="${i}" ${i === state.activeJobIndex ? 'selected' : ''}>${t.id} ${t.title}</option>`
+        function renderStoreSelect() {
+            const sel = document.getElementById('evalRegion');
+            if (!sel) return;
+            sel.innerHTML = STORE_LIST.map(s =>
+                `<option value="${s}" ${state.evalRegion === s ? 'selected' : ''}>${s}</option>`
             ).join('');
         }
 
@@ -856,12 +776,13 @@
             } else if (hasPending) {
                 badge.textContent = '暫算 (待補件)';
                 badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
-                document.getElementById('btnFinalize').textContent = '核定鎖定';
-            } else {
-                badge.textContent = '可結算';
-                badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold';
-                document.getElementById('btnFinalize').textContent = '核定鎖定';
-            }
+        function renderHeaderControls() {
+            const sel = document.getElementById('globalRoleTemplateSelect');
+            sel.innerHTML = state.templates.map((t, i) =>
+                `<option value="${i}" ${i === state.activeJobIndex ? 'selected' : ''}>${t.id} ${t.title}</option>`
+            ).join('');
+            renderStoreSelect();
+        }
         }
 
         function renderDailyTasks() {
