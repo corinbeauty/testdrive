@@ -670,7 +670,7 @@
         const DEFAULT_DEPT_TARGETS = { '管理與督導層': 4, '主任層': 4, '櫃檯人員': 3, '外場人員': 3, '後場人員': 3 };
 
         const STORE_LIST = [
-            '全集團 21 店',
+            '全集團 22 店',
             '北區',
             '中區',
             '南區',
@@ -678,6 +678,7 @@
             '不老松大直店',
             '不老松信義店',
             '不老松竹北店',
+            '不老松中壢店',
             '春不荖中港店',
             '不老松員林店',
             '不老松中清店',
@@ -706,7 +707,7 @@
         const DEFAULT_STORE_GROUPS = {
             '北一區': ['不老松新生店', '不老松大直店'],
             '北二區': ['不老松信義店'],
-            '桃竹區': ['不老松竹北店'],
+            '桃竹區': ['不老松竹北店', '不老松中壢店'],
             '中一區': ['春不荖中港店', '不老松員林店'],
             '中二區': ['不老松中清店', '春不荖大里店'],
             '中三區': ['不老松中科店', '不老松沙鹿店'],
@@ -727,7 +728,7 @@
             { empId: 'BL008', name: '趙後場', dept: '後場人員', title: '早班後場', hireDate: '2024-11-05', promoteDate: '', promoteNote: '', score: 93.0 }
         ];
 
-        const STORAGE_KEY = 'bulaosong_ai_kpi_v6_full';
+        const STORAGE_KEY = 'bulaosong_ai_kpi_v7_full';
         let state = {
             currentUser: null,
             currentUserRole: 'staff',
@@ -736,7 +737,7 @@
             activeJobIndex: 0,
             finalized: false,
             evalMonth: '2026-12',
-            evalRegion: '全集團 21 店',
+            evalRegion: '全集團 22 店',
             templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
             qualitative: JSON.parse(JSON.stringify(DEFAULT_QUALITATIVE)),
             roster: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
