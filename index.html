@@ -159,6 +159,78 @@
                     </div>
                 </div>
 
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between">
+                    <span class="text-xs text-slate-500 font-medium">適用配分 / 可計分項數</span>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span id="applicableWeightDisplay" class="text-2xl font-bold text-blue-700">0</span>
+                        <span class="text-xs text-slate-400">分 ｜ <b id="scoreableCountDisplay" class="text-slate-700">0</b> 項</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between">
+                    <span class="text-xs text-slate-500 font-medium">考核門市 / 轄區</span>
+                    <input type="text" id="evalRegion" onchange="state.evalRegion = this.value; saveState();" class="mt-1.5 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between no-print">
+                    <span class="text-xs text-slate-500 font-medium">快速操作</span>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <button onclick="toggleFinalize()" id="btnFinalize" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold">核定鎖定</button>
+                        <button onclick="exportKpiCsv()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold">匯出 CSV</button>
+                        <button onclick="window.print()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold">列印 A4</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 前台分頁容器 -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50 px-3 sm:px-4 overflow-x-auto no-print">
+                    <nav class="flex gap-1 min-w-max">
+                        <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn py-2.5 px-3 text-xs font-semibold border-b-2 border-blue-600 text-blue-600">1. 每日任務與分數</button>
+                        <button onclick="switchTab('kpi')" id="tab-kpi" class="tab-btn py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">2. 量化考核評量表</button>
+                        <button onclick="switchTab('ai')" id="tab-ai" class="tab-btn py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">3. AI 驗證與異常偵測</button>
+                        <button onclick="switchTab('ranking')" id="tab-ranking" class="tab-btn py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">4. 自動排名系統</button>
+                        <button onclick="switchTab('qualitative')" id="tab-qualitative" class="tab-btn py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">5. 定性管理職責 (8項)</button>
+                        <button onclick="switchTab('rules')" id="tab-rules" class="tab-btn py-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">6. 評分引擎與規則</button>
+                    </nav>
+                </div>
+
+                <!-- 1. 每日任務確認與每日分數追蹤 -->
+                <div id="content-daily" class="tab-content p-4 flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800">每日固定任務確認（員工工作端）</h3>
+                            <p class="text-[11px] text-slate-500">系統依職務標準自動生成，員工只能確認完成、未完成或回報異常，不可修改 KPI 目標與權重。</p>
+                        </div>
+                        <button onclick="regenerateDailyTasks()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">重新生成今日任務</button>
+                    </div>
+                    <div id="dailyTasksList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+                    <div class="border-t border-slate-200 pt-4 flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">每日分數追蹤與大數據平均值</h3>
+                                <p class="text-[11px] text-slate-500">記錄每天產出的暫定考核分數，自動計算累積大數據平均值，供後續 AI 優化基準線。</p>
+                            </div>
+                            <button onclick="recordTodayScore()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">產出並記錄今日分數</button>
+                        </div>
+                        <div id="dailyScoreStats" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-600 text-[11px] font-bold border-b border-slate-200">
+                                        <th class="py-2 px-3">日期</th>
+                                        <th class="py-2 px-3">職務</th>
+                                        <th class="py-2 px-3 text-center">當日分數</th>
+                                        <th class="py-2 px-3 text-center">狀態</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dailyScoresBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 2. 量化考核評量表 -->
                 <div id="content-kpi" class="tab-content hidden p-4">
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
